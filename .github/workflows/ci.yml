@@ -31,12 +31,12 @@ env:
   APT_PACKAGES: ""
   # The MIDI plugin this one needs, built from this tag or branch of
   # mateusrdp/oxiguitar-midi for the tests (scripts/midi.sh, which packs it
-  # as a plugin archive). The MIDI plugin's branch for plugin interface 3.0
-  # (mateusrdp/oxiguitar#358) until its release: a plugin of interface 2
+  # as a plugin archive). The first MIDI release for plugin interface 3.0
+  # (mateusrdp/oxiguitar#358): a plugin of interface 2
   # can't be loaded by this SDK's host. Raised when this plugin moves to a
   # newer OxiGuitar, together with the same ref in tests/suite.json
   # (scripts/test-all.py).
-  MIDI_REF: interface-3
+  MIDI_REF: v0.6.0
 
 jobs:
   rust:
