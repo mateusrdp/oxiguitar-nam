@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! OxiGuitar's NAM plugin (plugin interface 1.5; M4 slice 6,
-//! docs/design/player.md): the effect `nam`, which plays a guitar or bass
-//! track through an amp model (a Neural Amp Modeler capture, `.nam`) and a
-//! cabinet impulse response, after its instrument; and the Track tab's
-//! section `nam`, where each track picks them.
+//! OxiGuitar's NAM plugin (M4 slice 6, docs/design/player.md): the effect
+//! `nam`, which plays a guitar or bass track through an amp model (a Neural
+//! Amp Modeler capture, `.nam`) and a cabinet impulse response, after its
+//! instrument; and the Track tab's section `nam`, where each track picks them.
 //!
 //! - `files` finds the models and responses in the `nam` folder (beside
 //!   `plugins` and `soundfonts`); nothing is ever fetched.
@@ -115,8 +114,8 @@ impl std::fmt::Debug for NamPlugin {
 /// manifest's `folders`), where amp models and cabinets go.
 pub(crate) const FOLDER: &str = "nam";
 
-/// The user's `nam` folder, asked for by its name (interface 1.8:
-/// OxiGuitar knows no folder's name).
+/// The user's `nam` folder, asked for by its name (OxiGuitar knows no folder's
+/// name).
 pub(crate) fn folder(host: &Host) -> Option<PathBuf> {
     host.folder(FOLDER).ok().map(|f| f.user)
 }
@@ -157,7 +156,7 @@ impl NamPlugin {
 
     /// Advises, once (the host keeps what the user silenced), what the nam
     /// folder lacks: models, cabinet responses, each on its own. The footer
-    /// has no word for it; a host before interface 1.4 says nothing.
+    /// has no word for it.
     fn advise_files(&self, found: &files::Found, includes_cab: Option<bool>) {
         let link = || {
             vec![Link {
@@ -292,10 +291,10 @@ impl Effect for NamPlugin {
         }))
     }
 
-    /// The track's new settings while the song plays (interface 1.5,
-    /// mateusrdp/oxiguitar#232): Input and Output glide to their new
-    /// levels. Anything that loads a file (the amp on or off, another
-    /// model or cabinet) waits for the song's next start.
+    /// The track's new settings while the song plays
+    /// (mateusrdp/oxiguitar#232): Input and Output glide to their new levels.
+    /// Anything that loads a file (the amp on or off, another model or
+    /// cabinet) waits for the song's next start.
     fn update(&self, prepare: &PrepareEffect, previous: &str) -> Result<Option<Update>, Error> {
         Ok(levels(&prepare.track.settings, previous).map(Update::new))
     }

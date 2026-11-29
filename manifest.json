@@ -1,8 +1,8 @@
 {
-  "interface": "2.0",
+  "interface": "3.0",
   "id": "oxiguitar.nam",
   "name": "NAM",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Amp models (Neural Amp Modeler captures) and cabinet impulse responses on guitar and bass tracks, set in the Track tab. Models and impulse responses are files you put in the nam folder.",
   "authors": ["Mateus Rocha de Paula", "The OxiGuitar contributors"],
   "license": "GPL-3.0-or-later",
@@ -10,12 +10,9 @@
   "effects": [
     { "id": "nam", "name": "NAM amp", "plays": ["fretted", "fretless"], "order": 200 }
   ],
-  "track_sections": [
-    { "id": "nam", "title": "Amp (NAM)", "plays": ["fretted", "fretless"] }
-  ],
   "ui": "ui/nam.slint",
   "views": [
-    { "id": "nam", "component": "NamSection", "place": "track", "title": "Amp (NAM)" }
+    { "id": "nam", "component": "NamSection", "place": "track", "title": "Amp (NAM)", "plays": ["fretted", "fretless"] }
   ],
   "needs": [{ "id": "oxiguitar.midi", "version": "0.1.0" }],
   "folders": ["nam"]
