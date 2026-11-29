@@ -31,12 +31,11 @@ env:
   APT_PACKAGES: ""
   # The MIDI plugin this one needs, built from this tag or branch of
   # mateusrdp/oxiguitar-midi for the tests (scripts/midi.sh, which packs it
-  # as a plugin archive). The newest tag, since this plugin moved to the SDK
-  # of mateusrdp/oxiguitar#348 (plugin files are archives, #347): MIDI 0.2.4
-  # misses the real-time check on its notes' start that this SDK's suite
-  # makes. Raised when this plugin moves to a newer OxiGuitar, together with
-  # the same ref in tests/suite.json (scripts/test-all.py).
-  MIDI_REF: v0.2.6
+  # as a plugin archive). The first MIDI release for plugin interface 2.0
+  # (mateusrdp/oxiguitar#346): a plugin of interface 1 can't be loaded by
+  # this SDK's host. Raised when this plugin moves to a newer OxiGuitar,
+  # together with the same ref in tests/suite.json (scripts/test-all.py).
+  MIDI_REF: v0.5.0
 
 jobs:
   rust:
