@@ -1,5 +1,5 @@
 {
-  "interface": "2.0",
+  "interface": "3.0",
   "id": "oxiguitar.nam",
   "name": "NAM",
   "version": "0.7.0",
@@ -44,23 +44,14 @@
       "order": 200
     }
   ],
-  "track_sections": [
-    {
-      "id": "nam",
-      "title": "Amp (NAM)",
-      "plays": [
-        "fretted",
-        "fretless"
-      ]
-    }
-  ],
   "ui": "ui/nam.slint",
   "views": [
     {
       "id": "nam",
       "component": "NamSection",
       "place": "track",
-      "title": "Amp (NAM)"
+      "title": "Amp (NAM)",
+      "plays": ["fretted", "fretless"]
     }
   ],
   "needs": [

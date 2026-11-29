@@ -145,6 +145,7 @@ fn our_nam_plugin_converts_the_rate_for_its_model() {
             capo: 0,
             settings: settings.into(),
         },
+        beats: Vec::new(),
     };
     let mut amp = plugins
         .prepare_effect(
@@ -273,6 +274,7 @@ fn the_nam_build_for_x86_64_v3_processors_runs_in_real_time_and_is_chosen() {
             capo: 0,
             settings: settings.into(),
         },
+        beats: Vec::new(),
     };
     let amp = plugins.prepare_effect(effect, prepare).unwrap();
     assert_eq!(amp.latency(), 64, "the cabinet's partition");
