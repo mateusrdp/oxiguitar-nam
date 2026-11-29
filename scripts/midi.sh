@@ -81,7 +81,14 @@ PY
     # A release from before OxiGuitar 0.23 holds the library alone, which
     # OxiGuitar no longer loads (mateusrdp/oxiguitar#347).
     if [[ "$(dd if="$dest/midi.oxp" bs=1 skip=257 count=5 2> /dev/null)" != ustar ]]; then
-        echo "oxiguitar-midi $version's file is of the format before OxiGuitar 0.23: build a tag instead (scripts/midi.sh v0.2.6)" >&2
+        echo "oxiguitar-midi $version's file is of the format before OxiGuitar 0.23: build a tag instead (scripts/midi.sh v0.5.0)" >&2
+        exit 1
+    fi
+    # A release for another major version of the plugin interface can't be
+    # loaded by the SDK's host the tests use (mateusrdp/oxiguitar#346).
+    major="$(tar -xOf "$dest/midi.oxp" manifest.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["interface"].split(".")[0])')"
+    if [[ "$major" != 2 ]]; then
+        echo "oxiguitar-midi $version is built for plugin interface $major, this plugin for 2: build a tag for it instead (scripts/midi.sh v0.5.0)" >&2
         exit 1
     fi
 fi
