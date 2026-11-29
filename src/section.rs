@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! The Track tab's section "Amp (NAM)", for guitars and basses: NAM on
-//! or off, the model, the cabinet, and the levels before and after. While
-//! the amp is on, a hint under the model says how to feed it a clean
-//! guitar (mateusrdp/oxiguitar#152): the MIDI plugin's section Sound,
-//! "Like clean guitars". The section can't see that section's settings
-//! (each plugin gets only its own), so the hint says what to do rather
-//! than checking it. Drawn by `ui/nam.slint` (plugin interface 1.16); this
-//! side sets its properties and changes the track's settings.
+//! The Track tab's section "Amp (NAM)", for guitars and basses: NAM on or off,
+//! the model, the cabinet, and the levels before and after. While the amp is
+//! on, a hint under the model says how to feed it a clean guitar
+//! (mateusrdp/oxiguitar#152): the MIDI plugin's section Sound, "Like clean
+//! guitars". The section can't see that section's settings (each plugin gets
+//! only its own), so the hint says what to do rather than checking it. Drawn
+//! by `ui/nam.slint`; this side sets its properties and changes the track's
+//! settings.
 
 use std::sync::Mutex;
 
