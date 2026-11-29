@@ -84,5 +84,12 @@ PY
         echo "oxiguitar-midi $version's file is of the format before OxiGuitar 0.23: build a tag instead (scripts/midi.sh v0.2.6)" >&2
         exit 1
     fi
+    # A release for another major version of the plugin interface can't be
+    # loaded by the SDK's host the tests use (mateusrdp/oxiguitar#346).
+    major="$(tar -xOf "$dest/midi.oxp" manifest.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["interface"].split(".")[0])')"
+    if [[ "$major" != 2 ]]; then
+        echo "oxiguitar-midi $version is built for plugin interface $major, this plugin for 2: build a branch or tag instead (scripts/midi.sh interface-2)" >&2
+        exit 1
+    fi
 fi
 echo "$dest/midi.oxp"
