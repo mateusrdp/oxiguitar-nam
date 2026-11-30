@@ -5,7 +5,7 @@
 # Builds the plugin's release file for the system this runs on:
 #
 #   dist/nam-VERSION-SYSTEM-ARCH.oxp
-#   dist/nam-VERSION-linux-x86_64-v3.oxp   (Linux on x86_64 only)
+#   dist/nam-VERSION-SYSTEM-x86_64-v3.oxp   (Linux and Windows on x86_64)
 #
 # such as dist/nam-0.1.0-linux-x86_64.oxp, named the way OxiGuitar's plugins
 # are (docs/plugins/template in github.com/mateusrdp/oxiguitar). On macOS it
@@ -13,6 +13,14 @@
 # Rust targets: rustup target add aarch64-apple-darwin x86_64-apple-darwin).
 # The Apple Silicon half plays through NeuralAmpModeler-rs, the Intel half
 # through nam-rs (build.rs). On Windows, run it from Git Bash.
+#
+# On aarch64 the plain build already plays through NeuralAmpModeler-rs
+# (build.rs). On x86_64, Linux and Windows also get the build for
+# processors with AVX2 and FMA (x86-64-v3): NeuralAmpModeler-rs in place of
+# nam-rs, with its own manifest (manifest-x86-64-v3.json), which OxiGuitar
+# takes over nam.oxp where the processor has those features. The release
+# workflow installs it as nam-x86-64-v3.oxp, from the -v3 at the end of the
+# file name.
 # .github/workflows/release.yml runs it on each system.
 
 set -euo pipefail
@@ -53,6 +61,18 @@ build() {
     cargo rustc --locked --release --features oxp --crate-type cdylib "$@"
 }
 
+# v3 SYSTEM LIBRARY: the x86-64-v3 build, packed as
+# dist/nam-VERSION-SYSTEM-x86_64-v3.oxp; LIBRARY is its file name under
+# target/v3/release. Adds the file to $out.
+v3() {
+    local file="dist/$NAME-$version-$1-x86_64-v3.oxp"
+    RUSTFLAGS="${RUSTFLAGS:-} -C target-cpu=x86-64-v3" \
+        cargo rustc --locked --release --features oxp,x86-64-v3 --crate-type cdylib \
+        --target-dir target/v3
+    pack "target/v3/release/$2" "$file" manifest-x86-64-v3.json
+    out="$out $file"
+}
+
 case "$host" in
     *apple*)
         out="dist/$NAME-$version-macos-universal.oxp"
@@ -70,24 +90,16 @@ case "$host" in
         out="dist/$NAME-$version-windows-$arch.oxp"
         build
         pack "target/release/$LIBRARY.dll" "$out"
+        if [[ "$arch" == x86_64 ]]; then
+            v3 windows "$LIBRARY.dll"
+        fi
         ;;
     *)
         out="dist/$NAME-$version-linux-${host%%-*}.oxp"
         build
         pack "target/release/lib$LIBRARY.so" "$out"
-        # On aarch64 the plain build already plays through NeuralAmpModeler-rs
-        # (build.rs). Linux on x86_64 also gets the build for processors with
-        # AVX2 and FMA (x86-64-v3): NeuralAmpModeler-rs in place of nam-rs,
-        # with its own manifest. OxiGuitar takes it over nam.oxp where the processor has
-        # those features (manifest-x86-64-v3.json). The release workflow
-        # names it nam-x86-64-v3.oxp from the -v3 at the end of the file name.
         if [[ "${host%%-*}" == x86_64 ]]; then
-            v3="dist/$NAME-$version-linux-x86_64-v3.oxp"
-            RUSTFLAGS="${RUSTFLAGS:-} -C target-cpu=x86-64-v3" \
-                cargo rustc --locked --release --features oxp,x86-64-v3 --crate-type cdylib \
-                --target-dir target/v3
-            pack "target/v3/release/lib$LIBRARY.so" "$v3" manifest-x86-64-v3.json
-            out="$out $v3"
+            v3 linux "lib$LIBRARY.so"
         fi
         ;;
 esac

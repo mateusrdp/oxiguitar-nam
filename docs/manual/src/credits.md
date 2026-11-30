@@ -7,7 +7,7 @@ The NAM plugin is a thin layer over other people's remarkable work. Thank you to
 | Project | Authors | What it does here | Licence |
 | --- | --- | --- | --- |
 | [OxiGuitar's plugin SDK](https://github.com/mateusrdp/oxiguitar) (`oxiguitar-plugin`) | Mateus Rocha de Paula and the OxiGuitar contributors | The plugin interface | MIT OR Apache-2.0 |
-| [NeuralAmpModeler-rs](https://github.com/fabiohl/NeuralAmpModeler-rs) | Fábio Henrique de Lima Silva | Runs NAM models on ARM64 Linux, Apple Silicon and x86-64-v3 Linux | Apache-2.0 |
+| [NeuralAmpModeler-rs](https://github.com/fabiohl/NeuralAmpModeler-rs) | Fábio Henrique de Lima Silva | Runs NAM models on ARM64 Linux and Windows, Apple Silicon, and x86-64-v3 Linux and Windows | Apache-2.0 |
 | [nam-rs](https://github.com/OpenSauce/nam-rs) | OpenSauce and contributors | Runs NAM models everywhere else | MIT |
 | [RustFFT](https://github.com/ejmahler/RustFFT) | Elliott Mahler and contributors | The cabinet convolution | MIT OR Apache-2.0 |
 | [Rust](https://www.rust-lang.org/) and its standard library | The Rust Project | Everything | MIT OR Apache-2.0 |
