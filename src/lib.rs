@@ -11,7 +11,7 @@
 //! - `settings` is a track's choice; `section` shows it in the track
 //!   dialog.
 //! - `engine` reads the model file and plays the model and the cabinet:
-//!   NeuralAmpModeler-rs 2.0 (Apache-2.0) wherever it builds, several
+//!   NeuralAmpModeler-rs 4.0 (Apache-2.0) wherever it builds, several
 //!   times faster (aarch64 under Linux and macOS, and on Linux x86_64 the
 //!   build for x86-64-v3 processors, `nam-x86-64-v3.oxp`, with its own
 //!   manifest); elsewhere nam-rs 0.4.0 (MIT) and `convolve` (with no
