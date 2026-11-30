@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! The Track tab's section "Amp (NAM)", for guitars and basses: NAM on or off,
-//! the model, the cabinet, and the levels before and after. While the amp is
-//! on, a hint under the model says how to feed it a clean guitar
-//! (mateusrdp/oxiguitar#152): the MIDI plugin's section Sound, "Like clean
-//! guitars". The section can't see that section's settings (each plugin gets
-//! only its own), so the hint says what to do rather than checking it. Drawn
-//! by `ui/nam.slint`; this side sets its properties and changes the track's
+//! The Track tab's section "Amp Model", for guitars and basses: the amp on
+//! or off beside the model, the cabinet, and the levels before and after.
+//! No captions, hints or links (mateusrdp/oxiguitar#353): where models go
+//! and where to get them are the footer's advice and the manual's. Drawn by
+//! `ui/nam.slint`; this side sets its properties and changes the track's
 //! settings.
 
 use std::sync::Mutex;
@@ -34,10 +32,11 @@ impl Section {
         }
     }
 
-    fn found(&self) -> (Option<std::path::PathBuf>, Found) {
-        let folder = crate::folder(&self.host);
-        let found = folder.as_deref().map(files::find).unwrap_or_default();
-        (folder, found)
+    fn found(&self) -> Found {
+        crate::folder(&self.host)
+            .as_deref()
+            .map(files::find)
+            .unwrap_or_default()
     }
 }
 
@@ -51,7 +50,7 @@ fn models(found: &Found, track: &Track) -> (Vec<String>, u32, usize) {
         Some(m) => match found.models.iter().position(|o| o == m) {
             Some(i) => i + 1,
             None => {
-                options.push(format!("{m} (not in the nam folder)"));
+                options.push(format!("{m} (missing)"));
                 1
             }
         },
@@ -60,11 +59,6 @@ fn models(found: &Found, track: &Track) -> (Vec<String>, u32, usize) {
     options.extend(found.models.iter().cloned());
     (options, picked as u32, start)
 }
-
-/// The hint shown under the model while the amp is on: the MIDI plugin's
-/// section and choice, by name.
-pub(crate) const CLEAN_HINT: &str =
-    "For a clean guitar into the amp, set this track's Sound to \"Like clean guitars\".";
 
 /// The cabinet choice's lines and what each picks.
 fn cabinets(found: &Found) -> Vec<(String, Cabinet)> {
@@ -89,12 +83,8 @@ fn strings(lines: Vec<String>) -> Value {
 }
 
 /// The section's properties for a track whose settings are `settings`,
-/// with the models and responses `found` in `folder`.
-pub(crate) fn properties(
-    settings: &Map<String, Json>,
-    folder: Option<&std::path::Path>,
-    found: &Found,
-) -> Vec<(String, Value)> {
+/// with the models and responses `found`.
+pub(crate) fn properties(settings: &Map<String, Json>, found: &Found) -> Vec<(String, Value)> {
     let t = Track::from_map(settings);
     let (model_options, model_picked, _) = models(found, &t);
     let cabs = cabinets(found);
@@ -119,20 +109,12 @@ pub(crate) fn properties(
             "can-pick-model".into(),
             Value::Bool(!found.models.is_empty() || t.model.is_some()),
         ),
-        ("hint".into(), Value::String(CLEAN_HINT.into())),
         ("cabinets".into(), strings(cab_options)),
         ("cabinet".into(), Value::Number(cab_picked as f64)),
         ("input".into(), Value::Number(f64::from(t.input))),
         ("output".into(), Value::Number(f64::from(t.output))),
         ("minimum".into(), Value::Number(f64::from(LEVELS.0))),
         ("maximum".into(), Value::Number(f64::from(LEVELS.1))),
-        ("no-models".into(), Value::Bool(found.models.is_empty())),
-        (
-            "folder".into(),
-            Value::String(
-                folder.map_or_else(|| "the nam folder".to_owned(), |f| f.display().to_string()),
-            ),
-        ),
     ]
 }
 
@@ -209,8 +191,7 @@ impl Ui for Section {
         let settings: Map<String, Json> = track
             .and_then(|t| oxiguitar_plugin::serde_json::from_str(&t.settings).ok())
             .unwrap_or_default();
-        let (folder, found) = self.found();
-        let properties = properties(&settings, folder.as_deref(), &found);
+        let properties = properties(&settings, &self.found());
         *self.settings.lock().unwrap_or_else(|e| e.into_inner()) = settings;
         self.host.set_view(crate::SECTION, properties)
     }
@@ -219,11 +200,7 @@ impl Ui for Section {
         if view != crate::SECTION {
             return Ok(());
         }
-        if callback == "manual" {
-            return crate::links::open(crate::MANUAL)
-                .map_err(|why| Error::new(oxiguitar_plugin::ErrorKind::Failed, why));
-        }
-        let (folder, found) = self.found();
+        let found = self.found();
         let settings = {
             let mut settings = self.settings.lock().unwrap_or_else(|e| e.into_inner());
             if !change(&mut settings, &found, callback, &args) {
@@ -232,10 +209,8 @@ impl Ui for Section {
             settings.clone()
         };
         self.host.set_track_settings(crate::SECTION, &settings)?;
-        self.host.set_view(
-            crate::SECTION,
-            properties(&settings, folder.as_deref(), &found),
-        )
+        self.host
+            .set_view(crate::SECTION, properties(&settings, &found))
     }
 }
 
@@ -264,7 +239,7 @@ mod tests {
             ..Track::default()
         };
         let (lines, picked, start) = models(&found, &gone);
-        assert_eq!(lines[1], "gone.nam (not in the nam folder)");
+        assert_eq!(lines[1], "gone.nam (missing)");
         assert_eq!((picked, start), (1, 2));
         let cabs = cabinets(&found);
         assert_eq!(cabs.len(), 2 + crate::BUILT_IN.len() + 1);
@@ -275,13 +250,14 @@ mod tests {
         &p.iter().find(|(n, _)| n == name).unwrap().1
     }
 
-    /// The hint shows while the amp is on (the file shows it then).
+    /// Off by default; the switch turns it on; without models the list
+    /// can't be opened.
     #[test]
-    fn the_clean_guitar_hint_shows_while_the_amp_is_on() {
+    fn the_switch_turns_the_amp_on() {
         let found = Found::default();
         let mut settings = Map::new();
         assert_eq!(
-            get(&properties(&settings, None, &found), "on"),
+            get(&properties(&settings, &found), "on"),
             &Value::Bool(false)
         );
         assert!(change(
@@ -290,10 +266,8 @@ mod tests {
             "switched",
             &[Value::Bool(true)]
         ));
-        let p = properties(&settings, None, &found);
+        let p = properties(&settings, &found);
         assert_eq!(get(&p, "on"), &Value::Bool(true));
-        assert!(matches!(get(&p, "hint"), Value::String(h) if h.contains("Like clean guitars")));
-        assert_eq!(get(&p, "no-models"), &Value::Bool(true));
         assert_eq!(get(&p, "can-pick-model"), &Value::Bool(false));
     }
 
@@ -354,7 +328,7 @@ mod tests {
         ));
         assert!(!change(&mut settings, &found, "other", &[]));
         assert_eq!(settings, before);
-        let p = properties(&settings, None, &found);
+        let p = properties(&settings, &found);
         assert_eq!(get(&p, "model"), &Value::Number(2.0));
         assert_eq!(get(&p, "cabinet"), &Value::Number(last));
     }
@@ -370,7 +344,7 @@ mod tests {
             .iter()
             .find(|c| c.name == "NamSection")
             .unwrap();
-        for (name, _) in properties(&Map::new(), None, &Found::default()) {
+        for (name, _) in properties(&Map::new(), &Found::default()) {
             assert!(c.properties.contains(&name), "{name}");
         }
         for name in [
@@ -379,7 +353,6 @@ mod tests {
             "cabinet-chosen",
             "input-slid",
             "output-slid",
-            "manual",
         ] {
             assert!(c.callbacks.iter().any(|p| *p == name), "{name}");
         }

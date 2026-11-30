@@ -6,6 +6,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **A shorter Amp Model section** (mateusrdp/oxiguitar#353; it was "Amp (NAM)"): a power button beside the model list (green on, red off) in place of the "Play this track through an amp model" box, the model list without its caption, and a speaker icon for the cabinet. The clean-guitar hint, the folder line, "No amp models found yet" and the link to the manual are gone; the footer still says once when the nam folder has no models or cabinets, with the link. A missing model's line says "(missing)".
+
 ## [0.8.0] - 2026-11-29
 
 ### Changed

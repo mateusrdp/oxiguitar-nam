@@ -19,11 +19,10 @@ Subfolders are fine, up to five deep, so you can keep `Amps/`, `Pedals/` and `Ca
 ## 2. Turn the amp on for a track
 
 1. Click a note of a guitar or bass track, and choose the **Track** tab on the right.
-2. Scroll down to **Amp (NAM)** and tick **Play this track through an amp model**.
-3. Pick a **Model** from your files.
-4. Pick a **Cabinet**: **From the model** uses none if the model has its own and the default built-in cabinet otherwise; **None** turns it off; or pick one of the four built-in cabinets or a `.wav` of your own.
+2. Scroll down to **Amp Model** and pick a model from your files in the first list. Picking one turns the amp on; the power button beside the list turns it on (green) and off (red).
+3. Pick a cabinet in the list beside the speaker icon: **From the model** uses none if the model has its own and the default built-in cabinet otherwise; **None** turns it off; or pick one of the four built-in cabinets or a `.wav` of your own.
 
-![The Amp (NAM) section: the amp ticked on, a model chosen, the EVH 5150 III built-in cabinet, and the Input and Output sliders](images/nam-section.png)
+![The Amp Model section: the amp on, a model chosen, the EVH 5150 III built-in cabinet, and the Input and Output sliders](images/nam-section.png)
 
 ![The Cabinet list: From the model, None, and the four built-in cabinets](images/nam-cabinet-menu.png)
 
@@ -33,11 +32,7 @@ If your `nam` folder has no models, or no cabinets of your own, a dialog says so
 
 ## 3. Feed it a clean guitar
 
-A real amp expects a clean guitar, and so does a profile. If the track's instrument is already a distorted guitar, the amp distorts a distorted sound and it turns to mush. Set the track's **Sound** (just above, in the same tab; it belongs to the MIDI plugin) to **Like clean guitars**:
-
-![The Sound section set to Like clean guitars](images/nam-sound-clean.png)
-
-The section reminds you of this when you pick a model.
+A real amp expects a clean guitar, and so does a profile. If the track's instrument is already a distorted guitar, the amp distorts a distorted sound and it turns to mush. Set the track's instrument, at the top of the same tab, to a clean electric guitar.
 
 ## 4. Set the drive and the level
 
@@ -54,8 +49,8 @@ Each track has its own section. A rhythm guitar through one amp, a lead through 
 
 If you also use the equalizer or the wah-wah plugin, each effect has its own section on the Track tab, in the order they play. The small arrows at the right of a section's title move it up or down:
 
-![The Wah-wah and Amp (NAM) sections on the Track tab, each with arrows at the right of its title to move it up or down](images/track-order.png)
+![The Wah-wah and Amp Model sections on the Track tab, each with arrows at the right of its title to move it up or down](images/track-order.png)
 
 ## Example: the whole window
 
-![OxiGuitar with the Track tab open and the Amp (NAM) section playing the guitar through a model and a built-in cabinet](images/nam-window.png)
+![OxiGuitar with the Track tab open and the Amp Model section playing the guitar through a model and a built-in cabinet](images/nam-window.png)

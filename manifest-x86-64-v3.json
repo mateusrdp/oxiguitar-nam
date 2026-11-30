@@ -50,7 +50,7 @@
       "id": "nam",
       "component": "NamSection",
       "place": "track",
-      "title": "Amp (NAM)",
+      "title": "Amp Model",
       "plays": ["fretted", "fretless"]
     }
   ],
