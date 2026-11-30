@@ -3,7 +3,7 @@
 
 //! What reads a model file and plays a track's amp model and cabinet.
 //!
-//! - `cfg(fast)` (build.rs): NeuralAmpModeler-rs 2.0 reads the file and
+//! - `cfg(fast)` (build.rs): NeuralAmpModeler-rs 4.0 reads the file and
 //!   plays both, about ten times faster than nam-rs. That is every build
 //!   for aarch64 under Linux or macOS (`nam.oxp` there, and the Apple
 //!   Silicon half of the universal file) and, on Linux x86_64, the build

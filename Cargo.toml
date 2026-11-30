@@ -35,9 +35,10 @@ oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.2
 rustfft = "6.4.1"
 
 # The engine (src/engine.rs): NeuralAmpModeler-rs wherever it builds, nam-rs
-# elsewhere. NeuralAmpModeler-rs 2.0 runs on x86_64 processors with the
+# elsewhere. NeuralAmpModeler-rs 4.0 runs on x86_64 processors with the
 # x86-64-v3 level (Linux) and on aarch64 (Linux, Apple Silicon); it can't
-# build for Windows, nor for x86_64 without that level (no fallback).
+# build for x86_64 without that level (no fallback) nor for Intel Macs, and
+# its Windows support is experimental, so Windows keeps nam-rs.
 #
 # nam-rs: Windows, Intel Macs (the x86_64 half of the universal file) and
 # nam.oxp on Linux x86_64 (processors without AVX2 and FMA).
@@ -51,11 +52,11 @@ nam-rs = "0.4.0"
 # names no processor features so that the licence and advisory tools
 # (cargo-about, cargo-deny), which don't know the build's, still see it.
 [target.'cfg(all(target_os = "linux", target_env = "gnu", target_arch = "x86_64"))'.dependencies]
-NeuralAmpModeler-rs = { version = "2.0.0", default-features = false, optional = true }
+NeuralAmpModeler-rs = { version = "4.0.0", default-features = false, optional = true }
 
 # aarch64 on Linux and macOS: always (NEON is part of every aarch64 target).
 [target.'cfg(all(target_arch = "aarch64", any(target_os = "linux", target_os = "macos")))'.dependencies]
-NeuralAmpModeler-rs = { version = "2.0.0", default-features = false }
+NeuralAmpModeler-rs = { version = "4.0.0", default-features = false }
 
 # Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
 # the two attributes it generates, and nowhere else.
