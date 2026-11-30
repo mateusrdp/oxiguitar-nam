@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-30
+
 ### Changed
 
 - **NeuralAmpModeler-rs 4.0** (from 2.0; #35). Nothing the plugin calls changed: the loader, the model, the cabinet's partitioned convolution and its latency are the same, and the builds still play what nam-rs plays.
