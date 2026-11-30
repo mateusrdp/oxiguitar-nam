@@ -33,7 +33,6 @@ use oxiguitar_plugin::{
 pub(crate) mod convolve;
 pub mod engine;
 pub(crate) mod files;
-pub(crate) mod links;
 pub(crate) mod resample;
 pub(crate) mod section;
 pub(crate) mod settings;
@@ -48,7 +47,7 @@ pub const EFFECT: &str = "nam";
 /// section.
 pub const SECTION: &str = "nam";
 
-/// The manual's page on amp models, which the section links to.
+/// The manual's page on amp models, which the footer's advice links to.
 pub const MANUAL: &str = "https://mateusrdp.github.io/oxiguitar-nam/use-cases.html#where-models-go";
 
 /// The advice that no amp model is in the nam folder.
@@ -182,7 +181,7 @@ impl NamPlugin {
                 title: "No cabinet of your own".into(),
                 text: "The nam folder holds no cabinet impulse response (a .wav file), so \
                        only the four built-in cabinets can be picked. Put impulse responses \
-                       you like in the nam folder to pick them in the track's Amp section."
+                       you like in the nam folder to pick them in the track's Amp Model section."
                     .into(),
                 links: link(),
             });
