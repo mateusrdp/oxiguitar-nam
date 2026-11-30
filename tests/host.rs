@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
 //! The plugin through OxiGuitar's plugin host, as the app loads it: a model
-//! played in real time, the rate conversion, and (on Linux x86_64, when the
-//! file is given) the build for x86-64-v3 processors. Moved from OxiGuitar's
+//! played in real time, the rate conversion, and (on x86_64 Linux and
+//! Windows, when the file is given) the build for x86-64-v3 processors. Moved from OxiGuitar's
 //! `oxiguitar-plugin-test` tests (#165).
 //!
 //! The plugin needs the MIDI plugin (`oxiguitar.midi`): `midi.oxp` comes from
@@ -197,7 +197,7 @@ fn our_nam_plugin_converts_the_rate_for_its_model() {
 }
 
 /// The NAM plugin's build for x86-64-v3 processors (nam-x86-64-v3.oxp, made
-/// by build-oxp.sh on Linux x86_64), when
+/// by build-oxp.sh on x86_64 Linux and Windows), when
 /// `OXIGUITAR_TEST_NAM_X86_64_V3` names it (CI's "NAM for x86-64-v3" job):
 /// it passes the contract and the real-time checks as nam.oxp does, comes a
 /// cabinet's partition (64 frames) later than it, and the host uses it

@@ -3,17 +3,18 @@
 
 //! What reads a model file and plays a track's amp model and cabinet.
 //!
-//! - `cfg(fast)` (build.rs): NeuralAmpModeler-rs 2.0 reads the file and
+//! - `cfg(fast)` (build.rs): NeuralAmpModeler-rs 4.0 reads the file and
 //!   plays both, about ten times faster than nam-rs. That is every build
-//!   for aarch64 under Linux or macOS (`nam.oxp` there, and the Apple
-//!   Silicon half of the universal file) and, on Linux x86_64, the build
-//!   for x86-64-v3 processors (`nam-x86-64-v3.oxp`). Its model plays what
+//!   for aarch64 under Linux, macOS or Windows (`nam.oxp` there, and the
+//!   Apple Silicon half of the universal file) and, on x86_64 Linux and
+//!   Windows, the build for x86-64-v3 processors (`nam-x86-64-v3.oxp`; on
+//!   Windows the library's support is experimental). Its model plays what
 //!   nam-rs plays (both match NAM's reference and each other to under
 //!   1e-5), and its cabinet what our convolution plays, `Cabinet::latency`
 //!   frames later (one partition), which the effect reports so the player
 //!   lines the track up with the others.
-//! - Everywhere else, where NeuralAmpModeler-rs can't build (Windows,
-//!   Intel Macs, `nam.oxp` on Linux x86_64 for processors without AVX2 and
+//! - Everywhere else, where NeuralAmpModeler-rs can't build (Intel Macs,
+//!   `nam.oxp` on x86_64 Linux and Windows for processors without AVX2 and
 //!   FMA): nam-rs 0.4.0 for the model and `convolve` for the cabinet, with
 //!   no latency.
 //!

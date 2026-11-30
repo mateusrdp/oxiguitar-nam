@@ -170,16 +170,28 @@ jobs:
           command: check
           arguments: --all-features
 
-  # The build for Linux on x86-64-v3 processors (nam-VERSION-linux-x86_64-v3.oxp:
-  # NeuralAmpModeler-rs, built with RUSTFLAGS="-C target-cpu=x86-64-v3"), which
-  # the other jobs never build with its library: clippy on that code; the
-  # agreement tests (its model and cabinet play what nam-rs and our
-  # convolution play, the cabinet a 64-frame partition later); and the file
-  # build-oxp.sh makes, through the contract suite and the real-time checks,
-  # chosen by the host over nam.oxp. GitHub's x86_64 runners have AVX2 and FMA.
+  # The build for Linux and Windows on x86-64-v3 processors
+  # (nam-VERSION-SYSTEM-x86_64-v3.oxp: NeuralAmpModeler-rs, built with
+  # RUSTFLAGS="-C target-cpu=x86-64-v3"), which the other jobs never build
+  # with its library: clippy on that code; the agreement tests (its model
+  # and cabinet play what nam-rs and our convolution play, the cabinet a
+  # 64-frame partition later); and the file build-oxp.sh makes, through the
+  # contract suite and the real-time checks, chosen by the host over
+  # nam.oxp. GitHub's x86_64 runners have AVX2 and FMA.
   nam-x86-64-v3:
-    name: NAM for x86-64-v3
-    runs-on: ubuntu-24.04
+    name: NAM for x86-64-v3 (${{ matrix.name }})
+    needs: rust
+    if: needs.rust.outputs.present == 'true'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-24.04, system: linux }
+          - { name: Windows, os: windows-2025, system: windows }
+    defaults:
+      run:
+        shell: bash
     env:
       CARGO_TERM_COLOR: never
     steps:
@@ -191,6 +203,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: x86-64-v3
+      # Git Bash's /proc/cpuinfo on Windows lists the same flags.
       - name: The processor has the features
         run: |
           for f in avx avx2 bmi1 bmi2 f16c fma abm movbe; do
@@ -211,11 +224,11 @@ jobs:
       - run: ./build-oxp.sh
       - name: The file through the contract suite
         run: |
-          export OXIGUITAR_TEST_NAM_X86_64_V3="$(ls "$PWD"/dist/nam-*-linux-x86_64-v3.oxp)"
+          export OXIGUITAR_TEST_NAM_X86_64_V3="$(ls "$PWD"/dist/nam-*-${{ matrix.system }}-x86_64-v3.oxp)"
           cargo test --locked --test host the_nam_build_for_x86_64_v3 -- --nocapture
 
-  # The aarch64 builds (Linux and the Apple Silicon half of the macOS file),
-  # where NeuralAmpModeler-rs always plays (build.rs's cfg fast): clippy on
+  # The aarch64 builds (Linux, Windows and the Apple Silicon half of the
+  # macOS file), where NeuralAmpModeler-rs always plays (build.rs's cfg fast): clippy on
   # that code, and the agreement tests with their numbers (its model and
   # cabinet play what nam-rs and our convolution play, the cabinet a
   # 64-frame partition later). The test matrix runs the rest there,
@@ -230,6 +243,7 @@ jobs:
       matrix:
         include:
           - { name: Linux, os: ubuntu-24.04-arm }
+          - { name: Windows, os: windows-11-arm }
           - { name: macOS, os: macos-15 }
     env:
       CARGO_TERM_COLOR: never
