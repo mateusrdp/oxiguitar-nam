@@ -6,6 +6,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **CI's x86-64-v3 job on Windows no longer fails on an Intel runner** (the Release 0.9.0 run stopped on it): the check that the processor has the level's features reads Git Bash's `/proc/cpuinfo`, which spells the flags by vendor, so it now runs on Linux only.
+
 ## [0.9.0] - 2026-11-30
 
 ### Changed
