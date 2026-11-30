@@ -4,7 +4,7 @@ The NAM plugin for [OxiGuitar](https://github.com/mateusrdp/oxiguitar), a free, 
 
 In plain words: this plugin puts a real amplifier behind your guitar and bass tracks. A NAM profile is a capture of a real amp, pedal or rig, made with the open-source Neural Amp Modeler: the same `.nam` files that Darkglass, Fractal Audio, HeadRush, Zoom and others now load in their hardware, and the same idea as a Kemper profile or a Quad Cortex capture, done in the open. A cab IR (impulse response) adds the sound of a speaker cabinet and its microphone. The [manual](https://mateusrdp.github.io/oxiguitar-nam/) explains profiling, modelling and cab IRs.
 
-The models and cabinets play through [NeuralAmpModeler-rs](https://github.com/fabiohl/NeuralAmpModeler-rs) wherever it builds, about ten times faster than [nam-rs](https://github.com/OpenSauce/nam-rs): on ARM64 under Linux, on Apple Silicon Macs, and on Linux x86_64 in a second file of the release, `nam-x86-64-v3.oxp`, built for processors with AVX2 and FMA, which OxiGuitar picks over `nam.oxp` where the processor has them. Elsewhere (Windows, Intel Macs, older x86_64 processors) nam-rs plays: NeuralAmpModeler-rs can't build there. Every build sounds the same.
+The models and cabinets play through [NeuralAmpModeler-rs](https://github.com/fabiohl/NeuralAmpModeler-rs) wherever it builds, about ten times faster than [nam-rs](https://github.com/OpenSauce/nam-rs): on ARM64 under Linux and Windows, on Apple Silicon Macs, and on x86_64 Linux and Windows in a second file of the release, `nam-x86-64-v3.oxp`, built for processors with AVX2 and FMA, which OxiGuitar picks over `nam.oxp` where the processor has them (NeuralAmpModeler-rs's Windows 11 support is experimental). Elsewhere (Intel Macs, older x86_64 processors) nam-rs plays: NeuralAmpModeler-rs can't build there. Every build sounds the same.
 
 ## Manual
 
@@ -31,7 +31,7 @@ scripts/midi.sh
 cargo test
 ```
 
-The build for x86-64-v3 processors needs Rust 1.99 and `RUSTFLAGS="-C target-cpu=x86-64-v3"`; `build-oxp.sh` makes it on Linux x86_64, and CI's "NAM for x86-64-v3" job tests it. On ARM64 (Linux, macOS) every build uses NeuralAmpModeler-rs, with no flags; CI's "NAM on aarch64" jobs lint it and compare it with nam-rs.
+The build for x86-64-v3 processors needs Rust 1.99 and `RUSTFLAGS="-C target-cpu=x86-64-v3"`; `build-oxp.sh` makes it on x86_64 Linux and Windows, and CI's "NAM for x86-64-v3" jobs test it. On ARM64 (Linux, Windows, macOS) every build uses NeuralAmpModeler-rs, with no flags; CI's "NAM on aarch64" jobs lint it and compare it with nam-rs.
 
 ## History
 

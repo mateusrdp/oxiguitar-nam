@@ -12,10 +12,10 @@
 //!   dialog.
 //! - `engine` reads the model file and plays the model and the cabinet:
 //!   NeuralAmpModeler-rs 4.0 (Apache-2.0) wherever it builds, several
-//!   times faster (aarch64 under Linux and macOS, and on Linux x86_64 the
-//!   build for x86-64-v3 processors, `nam-x86-64-v3.oxp`, with its own
-//!   manifest); elsewhere nam-rs 0.4.0 (MIT) and `convolve` (with no
-//!   latency). Both used exactly as published. The model plays at the rate it was captured at: a track
+//!   times faster (aarch64 under Linux, macOS and Windows, and on x86_64
+//!   Linux and Windows the build for x86-64-v3 processors,
+//!   `nam-x86-64-v3.oxp`, with its own manifest); elsewhere nam-rs 0.4.0
+//!   (MIT) and `convolve` (with no latency). Both used exactly as published. The model plays at the rate it was captured at: a track
 //!   played at another rate goes there and back through `resample`.
 //! - Four cabinet responses from Guitarix's BestPlugins pack
 //!   (GPL-2.0-or-later) are built in (`irs/`).
@@ -474,7 +474,8 @@ mod tests {
     const V3: &str = include_str!("../manifest-x86-64-v3.json");
 
     /// The two builds are one plugin: the second manifest is the first with
-    /// the conditions only x86-64-v3 processors on Linux meet, and both
+    /// the conditions only x86-64-v3 processors on Linux and Windows meet,
+    /// and both
     /// are valid for the plugin (the version, the contributions).
     #[test]
     fn the_two_manifests_differ_only_in_their_conditions() {
@@ -482,7 +483,7 @@ mod tests {
         let mut v3: Value = serde_json::from_str(V3).unwrap();
         let conditions = v3.as_object_mut().unwrap().remove("conditions").unwrap();
         assert_eq!(plain, v3);
-        assert_eq!(conditions["os"], serde_json::json!(["linux"]));
+        assert_eq!(conditions["os"], serde_json::json!(["linux", "windows"]));
         assert_eq!(conditions["arch"], serde_json::json!(["x86_64"]));
         // The x86-64-v3 level's features, which the library needs and
         // build.rs checks, all among them.

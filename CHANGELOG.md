@@ -8,7 +8,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- **NeuralAmpModeler-rs 4.0** (from 2.0; #35). Nothing the plugin calls changed: the loader, the model, the cabinet's partitioned convolution and its latency are the same, and the builds still play what nam-rs plays. Where each library plays is unchanged too: 4.0 still needs the x86-64-v3 level on x86_64 (no fallback) and doesn't support Intel Macs, and its new Windows support is experimental.
+- **NeuralAmpModeler-rs 4.0** (from 2.0; #35). Nothing the plugin calls changed: the loader, the model, the cabinet's partitioned convolution and its latency are the same, and the builds still play what nam-rs plays.
+- **NeuralAmpModeler-rs plays on Windows too** (its 4.0 builds there; its authors call Windows 11 support experimental). Windows ARM64's `nam.oxp` always uses it, as aarch64 Linux and Apple Silicon do; Windows x86_64 gets a second file, `nam-x86-64-v3.oxp`, for processors with AVX2 and FMA, as Linux x86_64 has, and `manifest-x86-64-v3.json` now allows `windows` beside `linux`. nam-rs stays for what 4.0 still can't run: Intel Macs, and x86_64 processors without the x86-64-v3 level (no fallback in the library). CI's "NAM for x86-64-v3" job runs on Windows as well as Linux, and "NAM on aarch64" on Windows ARM64. The Windows installer and zip need mateusrdp/oxiguitar-packages#64 to hold the second file under its own name.
 
 ## [0.8.1] - 2026-11-30
 
