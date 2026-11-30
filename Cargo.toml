@@ -51,7 +51,7 @@ nam-rs = "0.4.0"
 # names no processor features so that the licence and advisory tools
 # (cargo-about, cargo-deny), which don't know the build's, still see it.
 [target.'cfg(all(target_os = "linux", target_env = "gnu", target_arch = "x86_64"))'.dependencies]
-NeuralAmpModeler-rs = { version = "2.0.0", default-features = false, optional = true }
+NeuralAmpModeler-rs = { version = "4.0.0", default-features = false, optional = true }
 
 # aarch64 on Linux and macOS: always (NEON is part of every aarch64 target).
 [target.'cfg(all(target_arch = "aarch64", any(target_os = "linux", target_os = "macos")))'.dependencies]
