@@ -18,7 +18,7 @@
 
 use oxiguitar_plugin::score::Score;
 use oxiguitar_plugin::serde_json::{Map, Value, json};
-use oxiguitar_plugin::{Error, ErrorKind, Host, Selection, Tool};
+use oxiguitar_plugin::{Error, ErrorKind, Host, Tool, automation};
 
 use crate::files::{self, Found};
 use crate::settings::{Cabinet, LEVELS, Track};
@@ -60,67 +60,10 @@ fn plays(t: &oxiguitar_plugin::score::Track) -> bool {
     !t.instrument.percussion && t.staves.first().is_some_and(|s| !s.tuning.is_empty())
 }
 
-/// "1 \"Lead\", 2 \"Bass\"".
-fn names(score: &Score) -> String {
-    let all: Vec<String> = score
-        .tracks
-        .iter()
-        .enumerate()
-        .map(|(i, t)| format!("{} {:?}", i + 1, t.name))
-        .collect();
-    all.join(", ")
-}
-
-/// The tracks `value` names (from 0); absent, the caret's.
+/// The tracks `value` names (from 0), as the core's tools name them;
+/// absent, the caret's.
 fn tracks(host: &Host, score: &Score, value: Option<&Value>) -> Result<Vec<usize>, Error> {
-    let count = score.tracks.len();
-    match value {
-        None => {
-            let track = match host.selection()? {
-                Some(Selection::Caret { track, .. } | Selection::Beats { track, .. }) => track,
-                Some(Selection::Bars { first_track, .. }) => first_track,
-                None => return Err(invalid("no score is open")),
-            };
-            Ok(vec![track as usize])
-        }
-        Some(Value::String(s)) if s.trim().eq_ignore_ascii_case("all") => Ok((0..count).collect()),
-        Some(Value::Number(n)) => match n.as_u64() {
-            Some(n @ 1..) if (n as usize) <= count => Ok(vec![n as usize - 1]),
-            _ => Err(invalid(format!(
-                "there is no track {n}: the tracks are {}",
-                names(score)
-            ))),
-        },
-        Some(Value::String(name)) => {
-            let name = name.trim();
-            if let Ok(n) = name.parse::<u64>() {
-                return tracks(host, score, Some(&json!(n)));
-            }
-            let found: Vec<usize> = (0..count)
-                .filter(|&i| score.tracks[i].name.trim().eq_ignore_ascii_case(name))
-                .collect();
-            let found = if found.is_empty() {
-                (0..count)
-                    .filter(|&i| score.tracks[i].short_name.trim().eq_ignore_ascii_case(name))
-                    .collect()
-            } else {
-                found
-            };
-            match found.len() {
-                1 => Ok(found),
-                0 => Err(invalid(format!(
-                    "no track is named {name:?}; the tracks are {}",
-                    names(score)
-                ))),
-                _ => Err(invalid(format!(
-                    "{} tracks are named {name:?}: name it by number ({})",
-                    found.len(),
-                    names(score)
-                ))),
-            }
-        }
-        Some(_) => Err(invalid("\"track\" is a number from 1, a name, or \"all\"")),
-    }
+    automation::tracks(score, value, host.selection()?).map_err(invalid)
 }
 
 /// The one of `paths` that `name` names: its path, its file name (with or
@@ -411,8 +354,8 @@ mod tests {
         );
     }
 
-    use oxiguitar_plugin::HostServices;
     use oxiguitar_plugin::api::message::{HostAnswer, HostRequest};
+    use oxiguitar_plugin::{HostServices, Selection};
     use std::sync::{Arc, Mutex};
 
     /// A core with a guitar, a bass and drums, keeping NAM's track
