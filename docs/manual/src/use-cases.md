@@ -45,6 +45,10 @@ Both work while the song plays, so set them by ear.
 
 Each track has its own section. A rhythm guitar through one amp, a lead through another and the bass through a bass amp all play together.
 
+## Let another plugin set the amps
+
+Other plugins can set a track's amp for you, through two tools of this plugin that are in no menu: `amp` and `amps`. The AI assistant uses them when you ask it something like "put the Marshall model on the rhythm guitar" or "turn the amp off on every track". They do exactly what the Amp Model section does, and Edit, Undo takes each change back. A model is named by its file, or by a part of its name that only one file has; if two files match, the plugin asks for more of the name.
+
 ## Put the equalizer before or after the amp
 
 If you also use the equalizer or the wah-wah plugin, each effect has its own section on the Track tab, in the order they play. The small arrows at the right of a section's title move it up or down:
