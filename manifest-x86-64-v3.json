@@ -1,8 +1,8 @@
 {
-  "interface": "3.0",
+  "interface": "3.2",
   "id": "oxiguitar.nam",
   "name": "NAM",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Amp models (Neural Amp Modeler captures) and cabinet impulse responses on guitar and bass tracks, set in the Track tab. Models and impulse responses are files you put in the nam folder.",
   "authors": [
     "Mateus Rocha de Paula",
@@ -44,6 +44,19 @@
       ],
       "order": 200
     }
+  ],
+  "tools": [
+    { "id": "amp", "name": "Amp", "description": "Automation: sets a guitar or bass track's amp as the Track tab's Amp Model section does: on or off, the model, the cabinet, the input and output levels.", "hidden": true,
+      "options": { "type": "object", "additionalProperties": false, "minProperties": 1,
+        "properties": {
+          "track": { "type": ["integer", "string"], "description": "The track: its number from 1, its name, or \"all\" (every guitar and bass track); the caret's when absent" },
+          "on": { "type": "boolean", "description": "Amp on or off; picking a model turns it on unless on says otherwise" },
+          "model": { "type": ["string", "null"], "description": "An amp model in the nam folder: its path, file name or a part only it has (amps lists them); null for none" },
+          "cabinet": { "type": "string", "description": "\"auto\" (from the model), \"none\", a built-in cabinet (\"built-in:mesa-boogie-mark-v\") or a response in the nam folder (amps lists them)" },
+          "input": { "type": "number", "minimum": -24, "maximum": 24, "description": "Level before the model, dB" },
+          "output": { "type": "number", "minimum": -24, "maximum": 24, "description": "Level after everything, dB" } } } },
+    { "id": "amps", "name": "Amps", "description": "Automation: lists, as JSON, the amp models and cabinets that can be picked and each guitar and bass track's amp.", "hidden": true, "edits": false,
+      "options": { "type": "object", "additionalProperties": false, "properties": {} } }
   ],
   "ui": "ui/nam.slint",
   "views": [

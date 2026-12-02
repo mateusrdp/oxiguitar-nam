@@ -6,6 +6,16 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
+### Added
+
+- **Automation** (mateusrdp/oxiguitar-ai#26): two hidden tools that other plugins (such as the AI assistant) and the command line run with options, shown in no menu. `amp` sets what the Amp Model section sets, on any guitar or bass track: on or off, the model, the cabinet and the levels, with tracks named by number, by name or as "all", and models and cabinets by their path, file name or a part only one of them has. `amps` lists the models and cabinets that can be picked and each track's amp, as JSON. Each change is one step Undo takes back. Needs OxiGuitar with plugin interface 3.2 (the SDK is pinned to mateusrdp/oxiguitar#373's commit until its release).
+
+### Fixed
+
+- **CI's x86-64-v3 job on Windows no longer fails on an Intel runner** (the Release 0.9.0 run stopped on it): the check that the processor has the level's features reads Git Bash's `/proc/cpuinfo`, which spells the flags by vendor, so it now runs on Linux only.
+
 ## [0.9.0] - 2026-11-30
 
 ### Changed

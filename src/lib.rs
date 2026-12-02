@@ -29,6 +29,7 @@ use oxiguitar_plugin::{
     Advice, Effect, Error, ErrorKind, Host, Link, Plugin, Processor, Ui, Update,
 };
 
+pub(crate) mod automation;
 #[cfg_attr(all(fast, not(test)), allow(dead_code))]
 pub(crate) mod convolve;
 pub mod engine;
@@ -100,6 +101,8 @@ struct Loaded {
 pub struct NamPlugin {
     host: Host,
     section: section::Section,
+    amp: automation::Amp,
+    amps: automation::Amps,
     loaded: Mutex<Vec<Loaded>>,
 }
 
@@ -229,6 +232,8 @@ impl Plugin for NamPlugin {
     fn start(host: Host) -> Result<NamPlugin, Error> {
         Ok(NamPlugin {
             section: section::Section::new(host.clone()),
+            amp: automation::Amp { host: host.clone() },
+            amps: automation::Amps { host: host.clone() },
             host,
             loaded: Mutex::default(),
         })
@@ -236,6 +241,14 @@ impl Plugin for NamPlugin {
 
     fn effect(&self, id: &str) -> Option<&dyn Effect> {
         (id == EFFECT).then_some(self as &dyn Effect)
+    }
+
+    fn tool(&self, id: &str) -> Option<&dyn oxiguitar_plugin::Tool> {
+        match id {
+            "amp" => Some(&self.amp),
+            "amps" => Some(&self.amps),
+            _ => None,
+        }
     }
 
     fn ui(&self) -> Option<&dyn Ui> {
