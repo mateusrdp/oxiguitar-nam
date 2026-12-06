@@ -33,7 +33,7 @@ x86-64-v3 = ["dep:NeuralAmpModeler-rs"]
 # mateusrdp/oxiguitar#373 (plugin interface 3.2: hidden tools, a plugin's
 # settings of any track); the tag of the release that brings it once
 # there is one. Nothing of OxiGuitar's is on crates.io.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", rev = "ff9d032ad3c8feba775886045bb52ebd3fa8f3ed" }
 rustfft = "6.4.1"
 
 # The engine (src/engine.rs): NeuralAmpModeler-rs wherever it builds, nam-rs
@@ -80,8 +80,8 @@ todo = "warn"
 nam-rs = "0.4.0"
 # tests/host.rs builds the .oxp file and checks it through OxiGuitar's own
 # plugin host, as the app would load it.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
-oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", rev = "ff9d032ad3c8feba775886045bb52ebd3fa8f3ed" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", rev = "ff9d032ad3c8feba775886045bb52ebd3fa8f3ed" }
 
 [profile.release]
 # Small files. Keep the default `panic = "unwind"`: a panic is then caught
