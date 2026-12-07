@@ -29,11 +29,10 @@ oxp = []
 x86-64-v3 = ["dep:NeuralAmpModeler-rs"]
 
 [dependencies]
-# The SDK, from OxiGuitar's repository at the commit of
-# mateusrdp/oxiguitar#373 (plugin interface 3.2: hidden tools, a plugin's
-# settings of any track); the tag of the release that brings it once
-# there is one. Nothing of OxiGuitar's is on crates.io.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+# The SDK, from OxiGuitar's repository at the tag of OxiGuitar 0.29.0
+# (plugin interface 3.3, whose manifest check knows the manual). Nothing of
+# OxiGuitar's is on crates.io.
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
 rustfft = "6.4.1"
 
 # The engine (src/engine.rs): NeuralAmpModeler-rs wherever it builds, nam-rs
@@ -80,8 +79,8 @@ todo = "warn"
 nam-rs = "0.4.0"
 # tests/host.rs builds the .oxp file and checks it through OxiGuitar's own
 # plugin host, as the app would load it.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
-oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
 
 [profile.release]
 # Small files. Keep the default `panic = "unwind"`: a panic is then caught

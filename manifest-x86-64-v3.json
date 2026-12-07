@@ -10,6 +10,7 @@
   ],
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/mateusrdp/oxiguitar-nam",
+  "manual": "https://mateusrdp.github.io/oxiguitar-nam/",
   "conditions": {
     "os": [
       "linux",
