@@ -14,6 +14,9 @@
 //!   which a track keeping no amp of its own plays through; `dialogs` sets
 //!   them (Plugins > NAM Settings…) and, when a score opens, offers to
 //!   write them into such tracks (#39).
+//! - `changes` are amp changes mid-song (#44): the section's settings on a
+//!   beat, set from the palette, drawn as "NAM" above it, and played from
+//!   that beat on.
 //! - `engine` reads the model file and plays the model and the cabinet:
 //!   NeuralAmpModeler-rs 4.0 (Apache-2.0) wherever it builds, several
 //!   times faster (aarch64 under Linux, macOS and Windows, and on x86_64
@@ -35,6 +38,7 @@ use oxiguitar_plugin::{
 };
 
 pub(crate) mod automation;
+pub(crate) mod changes;
 #[cfg_attr(all(fast, not(test)), allow(dead_code))]
 pub(crate) mod convolve;
 pub(crate) mod dialogs;
@@ -110,7 +114,9 @@ pub struct NamPlugin {
     section: section::Section,
     amp: automation::Amp,
     amps: automation::Amps,
+    amp_change: automation::AmpChange,
     windows: dialogs::Windows,
+    changes: changes::Changes,
     loaded: Mutex<Vec<Loaded>>,
 }
 
@@ -242,7 +248,9 @@ impl Plugin for NamPlugin {
             section: section::Section::new(host.clone()),
             amp: automation::Amp { host: host.clone() },
             amps: automation::Amps { host: host.clone() },
+            amp_change: automation::AmpChange { host: host.clone() },
             windows: dialogs::Windows::new(host.clone()),
+            changes: changes::Changes::new(host.clone()),
             host,
             loaded: Mutex::default(),
         })
@@ -256,13 +264,19 @@ impl Plugin for NamPlugin {
         match id {
             "amp" => Some(&self.amp),
             "amps" => Some(&self.amps),
+            automation::AMP_CHANGE => Some(&self.amp_change),
             dialogs::SETTINGS => Some(&self.windows),
+            changes::TOOL => Some(&self.changes),
             _ => None,
         }
     }
 
     fn ui(&self) -> Option<&dyn Ui> {
         Some(self)
+    }
+
+    fn drawer(&self) -> Option<&dyn oxiguitar_plugin::Drawer> {
+        Some(&self.changes)
     }
 
     fn event(&self, event: &Event) {
@@ -286,13 +300,71 @@ impl Ui for NamPlugin {
     fn callback(&self, view: &str, callback: &str, args: Vec<Value>) -> Result<(), Error> {
         if view == SECTION {
             self.section.callback(view, callback, args)
+        } else if view == changes::VIEW {
+            self.changes.callback(callback, &args)
         } else {
             self.windows.callback(view, callback, &args)
         }
     }
 
     fn closed(&self, view: &str, _accepted: bool) -> Result<(), Error> {
+        if view == changes::VIEW {
+            self.changes.closed();
+            return Ok(());
+        }
         self.windows.closed(view)
+    }
+}
+
+impl NamPlugin {
+    /// The amp `track` asks for, ready to play at `prepare`'s rate, or
+    /// `None` when it is off (the sound passes untouched).
+    fn chain(
+        &self,
+        track: &Track,
+        prepare: &PrepareEffect,
+        nam: Option<&Path>,
+        present: &files::Found,
+    ) -> Result<Option<Amp>, Error> {
+        if !track.on {
+            return Ok(None);
+        }
+        let frames = (prepare.frames as usize).max(1);
+        let mut model = None;
+        let mut includes_cab = None;
+        let mut level = 1.0;
+        if let Some(name) = &track.model {
+            let path = nam
+                .and_then(|f| files::resolve(f, name))
+                .ok_or_else(|| failed(format!("the model {name} isn't in the nam folder")))?;
+            let file = self.model_file(&path)?;
+            let facts = file.facts();
+            includes_cab = facts.includes_cab;
+            if let Some(loudness) = facts.loudness {
+                level = decibels(TARGET - loudness);
+            }
+            let runtime = engine::Model::new(&file)
+                .map_err(|e| failed(format!("{name} can't be played: {e}")))?;
+            let theirs = facts.rate.round() as u32;
+            let converted = (theirs != prepare.rate && theirs > 0)
+                .then(|| resample::Converted::new(prepare.rate, theirs, frames));
+            model = Some((runtime, converted));
+        }
+        self.advise_files(present, includes_cab);
+        let cabinet = self
+            .cabinet(track, includes_cab, nam, prepare.rate)?
+            .map(|taps| engine::Cabinet::new(&taps))
+            .transpose()
+            .map_err(|e| failed(format!("the cabinet can't be played: {e}")))?;
+        let (input, output) = (decibels(track.input), decibels(track.output));
+        Ok(Some(Amp {
+            model,
+            cabinet,
+            input: Glide::new(input, prepare.rate),
+            output: Glide::new(output * level, prepare.rate),
+            level,
+            mono: vec![0.0; frames],
+        }))
     }
 }
 
@@ -309,46 +381,35 @@ impl Effect for NamPlugin {
         } else {
             Track::from_text(&prepare.track.settings)
         };
-        if !track.on {
-            return Ok(Box::new(Through));
-        }
         let present = nam.as_deref().map(files::find).unwrap_or_default();
-        let frames = (prepare.frames as usize).max(1);
-        let mut model = None;
-        let mut includes_cab = None;
-        let mut level = 1.0;
-        if let Some(name) = &track.model {
-            let path = nam
-                .as_deref()
-                .and_then(|f| files::resolve(f, name))
-                .ok_or_else(|| failed(format!("the model {name} isn't in the nam folder")))?;
-            let file = self.model_file(&path)?;
-            let facts = file.facts();
-            includes_cab = facts.includes_cab;
-            if let Some(loudness) = facts.loudness {
-                level = decibels(TARGET - loudness);
-            }
-            let runtime = engine::Model::new(&file)
-                .map_err(|e| failed(format!("{name} can't be played: {e}")))?;
-            let theirs = facts.rate.round() as u32;
-            let converted = (theirs != prepare.rate && theirs > 0)
-                .then(|| resample::Converted::new(prepare.rate, theirs, frames));
-            model = Some((runtime, converted));
+        let own = self.chain(&track, prepare, nam.as_deref(), &present)?;
+        let timed = changes::timed(&prepare.beats);
+        if timed.is_empty() {
+            return Ok(match own {
+                Some(amp) => Box::new(amp),
+                None => Box::new(Through),
+            });
         }
-        self.advise_files(&present, includes_cab);
-        let cabinet = self
-            .cabinet(&track, includes_cab, nam.as_deref(), prepare.rate)?
-            .map(|taps| engine::Cabinet::new(&taps))
-            .transpose()
-            .map_err(|e| failed(format!("the cabinet can't be played: {e}")))?;
-        let (input, output) = (decibels(track.input), decibels(track.output));
-        Ok(Box::new(Amp {
-            model,
-            cabinet,
-            input: Glide::new(input, prepare.rate),
-            output: Glide::new(output * level, prepare.rate),
-            level,
-            mono: vec![0.0; frames],
+        // Every amp the changes use is made now, off the audio thread, one
+        // per distinct setting: the switch itself allocates nothing.
+        let mut settings = vec![track];
+        let mut chains = vec![own];
+        let mut changes = Vec::with_capacity(timed.len());
+        for (start, change) in timed {
+            let chain = match settings.iter().position(|s| *s == change) {
+                Some(i) => i,
+                None => {
+                    chains.push(self.chain(&change, prepare, nam.as_deref(), &present)?);
+                    settings.push(change);
+                    chains.len() - 1
+                }
+            };
+            changes.push((start, chain));
+        }
+        Ok(Box::new(Switching {
+            chains,
+            changes,
+            current: 0,
         }))
     }
 
@@ -481,6 +542,76 @@ impl Processor for Amp {
             .map_or(0, resample::Converted::latency);
         let cabinet = self.cabinet.as_ref().map_or(0, engine::Cabinet::latency);
         (model + cabinet) as u32
+    }
+}
+
+/// A track whose amp changes mid-song (#44): its own amp (chain 0) and
+/// the one of each distinct change, `None` where the amp is off. Only the
+/// chain in force plays; the switch is immediate, on the change's frame.
+struct Switching {
+    chains: Vec<Option<Amp>>,
+    /// Each change's start, in the score's seconds, in time order, and
+    /// its chain.
+    changes: Vec<(f64, usize)>,
+    /// The chain playing, kept while the score isn't (a typed note's
+    /// preview, the tail after Stop).
+    current: usize,
+}
+
+impl Switching {
+    /// The chain in force at `time`: the last change at or before it, or
+    /// the track's own before the first. Wherever playback starts, it
+    /// finds its place again.
+    fn at(&self, time: f64) -> (usize, Option<f64>) {
+        let next = self.changes.partition_point(|(start, _)| *start <= time);
+        let chain = next.checked_sub(1).map_or(0, |i| self.changes[i].1);
+        (chain, self.changes.get(next).map(|(start, _)| *start))
+    }
+
+    fn run(&mut self, left: &mut [f32], right: &mut [f32]) {
+        if let Some(amp) = &mut self.chains[self.current] {
+            amp.process(left, right);
+        }
+    }
+}
+
+impl Processor for Switching {
+    fn process(&mut self, left: &mut [f32], right: &mut [f32]) {
+        self.run(left, right);
+    }
+
+    fn process_at(&mut self, left: &mut [f32], right: &mut [f32], time: f64, step: f64) {
+        if step <= 0.0 {
+            self.run(left, right);
+            return;
+        }
+        let mut at = 0;
+        while at < left.len() {
+            let (chain, next) = self.at(time + at as f64 * step);
+            self.current = chain;
+            // Up to the frame the next change starts on, at least one.
+            let n = next.map_or(left.len() - at, |start| {
+                let frames = ((start - time) / step).ceil() as usize;
+                frames.saturating_sub(at).clamp(1, left.len() - at)
+            });
+            self.run(&mut left[at..at + n], &mut right[at..at + n]);
+            at += n;
+        }
+    }
+
+    /// The Track tab's levels while the song plays are the track's own
+    /// amp's.
+    fn apply(&mut self, update: &mut Update) {
+        if let Some(amp) = &mut self.chains[0] {
+            amp.apply(update);
+        }
+    }
+
+    /// The track's own amp's: the player lines tracks up by one number
+    /// for the whole song, so a change whose rate conversion or cabinet
+    /// differs comes that much early or late (a known limit).
+    fn latency(&self) -> u32 {
+        self.chains[0].as_ref().map_or(0, Processor::latency)
     }
 }
 
@@ -694,6 +825,73 @@ mod preferred_play {
         assert_eq!(latency(prepare(29, false, r#"{"on": false}"#)), 0);
         assert_eq!(latency(prepare(27, false, "{}")), 0);
         assert_eq!(latency(prepare(29, true, "{}")), 0);
+        let _ = std::fs::remove_dir_all(&nam);
+    }
+
+    fn played(start: f64, change: &str) -> oxiguitar_plugin::PlayedBeat {
+        let mut content = oxiguitar_plugin::score::Beat::default();
+        content.plugins.insert(changes::ID.into(), change.into());
+        oxiguitar_plugin::PlayedBeat {
+            start,
+            end: start + 0.25,
+            staff: 0,
+            bar: 0,
+            voice: 0,
+            beat: 0,
+            content: Box::new(content),
+        }
+    }
+
+    /// #44: a track plays its own amp until a change's frame, then the
+    /// change's, until the next; turned off by a change, its sound passes
+    /// untouched. Starting anywhere plays the change in force there, and
+    /// while the score isn't playing the amp last heard stays. (Amps with
+    /// no model and no cabinet are levels only, so each is a gain here.)
+    #[test]
+    fn a_track_switches_amps_on_the_frames_its_changes_start() {
+        let nam =
+            std::env::temp_dir().join(format!("oxiguitar-nam-changes-play-{}", std::process::id()));
+        std::fs::create_dir_all(&nam).unwrap();
+        let plugin = NamPlugin::start(Host::new(Arc::new(Core(nam.clone())))).unwrap();
+        let mut p = prepare(29, false, r#"{"on": true, "output": 6}"#);
+        // A frame lasts a hundredth of a second of the score.
+        let step = 0.01;
+        p.beats = vec![
+            played(1.0, r#"{"on": true, "output": -6}"#),
+            played(2.0, r#"{"on": false}"#),
+            played(3.0, r#"{"on": true, "output": 6}"#),
+        ];
+        let mut amp = plugin.prepare(&p).unwrap();
+        assert_eq!(amp.latency(), 0);
+        let mut run = |time: f64, frames: usize, step: f64| {
+            let mut l = vec![0.5f32; frames];
+            let mut r = l.clone();
+            amp.process_at(&mut l, &mut r, time, step);
+            l
+        };
+        let (up, down) = (0.5 * decibels(6.0), 0.5 * decibels(-6.0));
+        let near = |a: f32, b: f32| (a - b).abs() < 1e-6;
+        let song = run(0.0, 400, step);
+        assert!(
+            song[..100].iter().all(|v| near(*v, up)),
+            "{:?}",
+            &song[95..105]
+        );
+        assert!(
+            song[100..200].iter().all(|v| near(*v, down)),
+            "{:?}",
+            &song[95..105]
+        );
+        assert!(song[200..300].iter().all(|v| *v == 0.5));
+        assert!(song[300..].iter().all(|v| near(*v, up)));
+        // From the middle: the change in force there, and on.
+        let middle = run(1.5, 100, step);
+        assert!(middle[..50].iter().all(|v| near(*v, down)));
+        assert!(middle[50..].iter().all(|v| *v == 0.5));
+        // Stopped: the last heard (none: the amp is off there).
+        assert!(run(0.0, 10, 0.0).iter().all(|v| *v == 0.5));
+        // Back to the start: the track's own.
+        assert!(run(0.0, 10, step).iter().all(|v| near(*v, up)));
         let _ = std::fs::remove_dir_all(&nam);
     }
 }

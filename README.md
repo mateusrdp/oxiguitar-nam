@@ -6,7 +6,9 @@ In plain words: this plugin puts a real amplifier behind your guitar and bass tr
 
 The models and cabinets play through [NeuralAmpModeler-rs](https://github.com/fabiohl/NeuralAmpModeler-rs) wherever it builds, about ten times faster than [nam-rs](https://github.com/OpenSauce/nam-rs): on ARM64 under Linux and Windows, on Apple Silicon Macs, and on x86_64 Linux and Windows in a second file of the release, `nam-x86-64-v3.oxp`, built for processors with AVX2 and FMA, which OxiGuitar picks over `nam.oxp` where the processor has them (NeuralAmpModeler-rs's Windows 11 support is experimental). Elsewhere (Intel Macs, older x86_64 processors) nam-rs plays: NeuralAmpModeler-rs can't build there. Every build sounds the same.
 
-Other plugins and OxiGuitar's command line can set a track's amp through this plugin's automation tools, `amp` and `amps`, which are in no menu (the manual's "Let another plugin set the amps").
+The amp can also change in the middle of a song: the palette's **NAM** button puts an amp change on a beat, shown as a small bold "NAM" above it, and the track plays through that amp from there (the manual's "Change the amp in the middle of a song").
+
+Other plugins and OxiGuitar's command line can set a track's amp, and its changes, through this plugin's automation tools, `amp`, `amp-change` and `amps`, which are in no menu (the manual's "Let another plugin set the amps").
 
 ## Manual
 
