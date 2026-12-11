@@ -10,6 +10,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 - **Preferred amp models** (#39): Plugins → NAM Settings… picks a model, or (none), for each kind of guitar and bass (General MIDI's eight guitars and eight basses). A guitar or bass track with no amp settings of its own then plays through its instrument's preferred model, in any song, and its Amp Model section shows it; anything set on the track, or kept for it in the song's `.oxg` file, wins. Opening a song with such tracks asks whether to set them to the preferred models (Set writes each into its track, one step Undo takes back per track; Leave writes nothing), with "Don't ask again"; "Ask to set preferred profiles" in NAM Settings turns the question back on. The automation tools start from and list what such a track plays.
 
+### Changed
+
+- **nam-rs 0.5.1** (from 0.4.0; #41), the engine on Intel Macs and on x86_64 processors without AVX2 and FMA. Its LSTM models run about twice as fast, it loads more kinds of `.nam` file (Linear, Sequential and five more activations), and a few files it used to play wrongly now play as NAM's own code plays them. A model now starts settled against silence as NAM does, so the plugin no longer warms it up itself; an LSTM's first note no longer carries the end of its startup sound. It still plays what NeuralAmpModeler-rs plays, to within 2e-7.
+
 ### Security
 
 - **serde 1.0.230**: 1.0.229 was yanked, which failed the licence and advisory check.
