@@ -448,7 +448,7 @@ mod tests {
     /// score whose tracks keep `tracks`.
     fn core(tag: &str, models: &[&str], settings: &str, tracks: &[&str]) -> Arc<Core> {
         let nam = std::env::temp_dir().join(format!(
-            "oxiguitar-nam-windows-{tag}-{}",
+            "oxiguitar-nam-dialogs-{tag}-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&nam);

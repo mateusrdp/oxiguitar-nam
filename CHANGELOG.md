@@ -12,6 +12,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Security
 
+- **serde 1.0.230**: 1.0.229 was yanked, which failed the licence and advisory check.
 - **serde_json 1.0.157** (RUSTSEC-2026-0649, RUSTSEC-2026-0650): a JSON value from untrusted input could overflow the stack, and a `RawValue` read from a map skipped validation.
 
 ## [0.10.1] - 2026-12-07

@@ -11,7 +11,7 @@
 //! - `settings` is a track's choice; `section` shows it in the track
 //!   dialog.
 //! - `preferred` is the model preferred for each kind of guitar and bass,
-//!   which a track keeping no amp of its own plays through; `windows` sets
+//!   which a track keeping no amp of its own plays through; `dialogs` sets
 //!   them (Plugins > NAM Settings…) and, when a score opens, offers to
 //!   write them into such tracks (#39).
 //! - `engine` reads the model file and plays the model and the cabinet:
@@ -37,6 +37,7 @@ use oxiguitar_plugin::{
 pub(crate) mod automation;
 #[cfg_attr(all(fast, not(test)), allow(dead_code))]
 pub(crate) mod convolve;
+pub(crate) mod dialogs;
 pub mod engine;
 pub(crate) mod files;
 pub(crate) mod preferred;
@@ -44,7 +45,6 @@ pub(crate) mod resample;
 pub(crate) mod section;
 pub(crate) mod settings;
 pub(crate) mod wav;
-pub(crate) mod windows;
 
 use settings::{Cabinet, Track};
 
@@ -110,7 +110,7 @@ pub struct NamPlugin {
     section: section::Section,
     amp: automation::Amp,
     amps: automation::Amps,
-    windows: windows::Windows,
+    windows: dialogs::Windows,
     loaded: Mutex<Vec<Loaded>>,
 }
 
@@ -242,7 +242,7 @@ impl Plugin for NamPlugin {
             section: section::Section::new(host.clone()),
             amp: automation::Amp { host: host.clone() },
             amps: automation::Amps { host: host.clone() },
-            windows: windows::Windows::new(host.clone()),
+            windows: dialogs::Windows::new(host.clone()),
             host,
             loaded: Mutex::default(),
         })
@@ -256,7 +256,7 @@ impl Plugin for NamPlugin {
         match id {
             "amp" => Some(&self.amp),
             "amps" => Some(&self.amps),
-            windows::SETTINGS => Some(&self.windows),
+            dialogs::SETTINGS => Some(&self.windows),
             _ => None,
         }
     }
