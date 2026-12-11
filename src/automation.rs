@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! Automation (oxiguitar-ai#26): two hidden tools other plugins and the
+//! Automation (oxiguitar-ai#26): three hidden tools other plugins and the
 //! command line run with options, in no menu. Nothing runs unless asked.
 //!
 //! - `amp` sets what the Track tab's Amp Model section sets, on any guitar
 //!   or bass track: on or off, the model, the cabinet, the levels. One
 //!   change the user can undo per track (`Host::set_track_settings_of`).
+//! - `amp-change` puts an amp change (#44) on a beat, changes one, or takes
+//!   it off, as the palette's Amp Change does: the first beat `where` names
+//!   on each track, one step the user can undo for the whole run.
 //! - `amps` says what can be picked (the models and cabinet responses in
-//!   the nam folder, the built-in cabinets) and what each track has, as
-//!   JSON.
+//!   the nam folder, the built-in cabinets) and what each track has, its
+//!   changes included, as JSON.
 //!
 //! Tracks are named as the core's tools name them: by number from 1, by
 //! name (letter case aside), or `"all"`; absent, the caret's track. A model
@@ -20,8 +23,13 @@ use oxiguitar_plugin::score::Score;
 use oxiguitar_plugin::serde_json::{Map, Value, json};
 use oxiguitar_plugin::{Error, ErrorKind, Host, Tool, automation};
 
+use crate::changes;
 use crate::files::{self, Found};
+use crate::preferred::{self, Preferences};
 use crate::settings::{Cabinet, LEVELS, Track};
+
+/// The automation tool that sets amp changes.
+pub(crate) const AMP_CHANGE: &str = "amp-change";
 
 /// The tool `amp`.
 #[derive(Debug)]
@@ -32,6 +40,12 @@ pub(crate) struct Amp {
 /// The tool `amps`.
 #[derive(Debug)]
 pub(crate) struct Amps {
+    pub(crate) host: Host,
+}
+
+/// The tool `amp-change`.
+#[derive(Debug)]
+pub(crate) struct AmpChange {
     pub(crate) host: Host,
 }
 
@@ -47,6 +61,11 @@ fn found(host: &Host) -> Found {
         .unwrap_or_default()
 }
 
+/// The preferred models (#39).
+fn preferences(host: &Host) -> Result<Preferences, Error> {
+    Ok(Preferences::from_settings(&host.settings()?))
+}
+
 /// The open score, or why there is none.
 fn score(host: &Host) -> Result<Score, Error> {
     host.score()?
@@ -56,7 +75,7 @@ fn score(host: &Host) -> Result<Score, Error> {
 
 /// Whether NAM plays track `t` (the manifest's `plays`: fretted and
 /// fretless instruments, never drums).
-fn plays(t: &oxiguitar_plugin::score::Track) -> bool {
+pub(crate) fn plays(t: &oxiguitar_plugin::score::Track) -> bool {
     !t.instrument.percussion && t.staves.first().is_some_and(|s| !s.tuning.is_empty())
 }
 
@@ -133,27 +152,19 @@ fn cabinet_name(c: &Cabinet) -> String {
     }
 }
 
-impl Tool for Amp {
-    fn run(&self, options: Option<&Value>) -> Result<String, Error> {
-        let Some(Value::Object(o)) = options else {
-            return Err(invalid(
-                "amp runs with options, such as {\"track\": \"Rhythm\", \"on\": true, \"model\": \"Marshall\"}",
-            ));
-        };
-        const KEYS: [&str; 6] = ["track", "on", "model", "cabinet", "input", "output"];
-        if let Some(k) = o.keys().find(|k| !KEYS.contains(&k.as_str())) {
-            return Err(invalid(format!(
-                "unknown option {k:?}; the options are {}",
-                KEYS.join(", ")
-            )));
-        }
-        if o.keys().all(|k| k == "track") {
-            return Err(invalid(
-                "amp needs something to set: on, model, cabinet, input, output",
-            ));
-        }
-        let score = score(&self.host)?;
-        let found = found(&self.host);
+/// What `amp` and `amp-change` set: each option given, checked.
+#[derive(Debug, Default)]
+struct Edits {
+    on: Option<bool>,
+    model: Option<Option<String>>,
+    cabinet: Option<Cabinet>,
+    input: Option<f32>,
+    output: Option<f32>,
+}
+
+impl Edits {
+    /// The amp options of `o`, with the models and responses `found`.
+    fn of(o: &Map<String, Value>, found: &Found) -> Result<Edits, Error> {
         let on = match o.get("on") {
             None => None,
             Some(Value::Bool(b)) => Some(*b),
@@ -176,7 +187,7 @@ impl Tool for Amp {
         };
         let cab = match o.get("cabinet") {
             None => None,
-            Some(Value::String(s)) => Some(cabinet(&found, s)?),
+            Some(Value::String(s)) => Some(cabinet(found, s)?),
             Some(_) => {
                 return Err(invalid(
                     "\"cabinet\" is \"auto\", \"none\", a built-in cabinet or a response's name",
@@ -197,11 +208,99 @@ impl Tool for Amp {
                 },
             }
         };
-        let (input, output) = (level("input")?, level("output")?);
+        Ok(Edits {
+            on,
+            model,
+            cabinet: cab,
+            input: level("input")?,
+            output: level("output")?,
+        })
+    }
+
+    /// Whether it sets anything.
+    fn any(&self) -> bool {
+        self.on.is_some()
+            || self.model.is_some()
+            || self.cabinet.is_some()
+            || self.input.is_some()
+            || self.output.is_some()
+    }
+
+    /// Sets them on `s`.
+    fn apply(&self, s: &mut Track) {
+        if let Some(v) = self.on {
+            s.on = v;
+        }
+        if let Some(v) = &self.model {
+            s.model.clone_from(v);
+            // Picking a model is asking to hear it.
+            if v.is_some() && self.on.is_none() {
+                s.on = true;
+            }
+        }
+        if let Some(v) = &self.cabinet {
+            s.cabinet = v.clone();
+        }
+        if let Some(v) = self.input {
+            s.input = v;
+        }
+        if let Some(v) = self.output {
+            s.output = v;
+        }
+    }
+}
+
+/// What a track's settings `s` say, for a report.
+fn summary(s: &Track) -> String {
+    format!(
+        "{}, {}, cabinet {}, in {:+} dB, out {:+} dB",
+        if s.on { "on" } else { "off" },
+        s.model.as_deref().unwrap_or("no model"),
+        cabinet_name(&s.cabinet),
+        s.input,
+        s.output
+    )
+}
+
+/// `s` as `amps` lists it.
+fn listed(s: &Track) -> Value {
+    json!({
+        "on": s.on,
+        "model": s.model,
+        "cabinet": cabinet_name(&s.cabinet),
+        "input": s.input,
+        "output": s.output,
+    })
+}
+
+impl Tool for Amp {
+    fn run(&self, options: Option<&Value>) -> Result<String, Error> {
+        let Some(Value::Object(o)) = options else {
+            return Err(invalid(
+                "amp runs with options, such as {\"track\": \"Rhythm\", \"on\": true, \"model\": \"Marshall\"}",
+            ));
+        };
+        const KEYS: [&str; 6] = ["track", "on", "model", "cabinet", "input", "output"];
+        if let Some(k) = o.keys().find(|k| !KEYS.contains(&k.as_str())) {
+            return Err(invalid(format!(
+                "unknown option {k:?}; the options are {}",
+                KEYS.join(", ")
+            )));
+        }
+        if o.keys().all(|k| k == "track") {
+            return Err(invalid(
+                "amp needs something to set: on, model, cabinet, input, output",
+            ));
+        }
+        let score = score(&self.host)?;
+        let found = found(&self.host);
+        let edits = Edits::of(o, &found)?;
         let all = o.get("track").is_some_and(|t| {
             t.as_str()
                 .is_some_and(|s| s.trim().eq_ignore_ascii_case("all"))
         });
+        let preferences = preferences(&self.host)?;
+        let nam = crate::folder(&self.host);
         let mut done = Vec::new();
         for t in tracks(&self.host, &score, o.get("track"))? {
             let Some(track) = score.tracks.get(t) else {
@@ -219,38 +318,12 @@ impl Tool for Amp {
                 )));
             }
             let mut map: Map<String, Value> = self.host.track_settings(t as u32)?;
-            let mut s = Track::from_map(&map);
-            if let Some(v) = on {
-                s.on = v;
-            }
-            if let Some(v) = &model {
-                s.model.clone_from(v);
-                // Picking a model is asking to hear it.
-                if v.is_some() && on.is_none() {
-                    s.on = true;
-                }
-            }
-            if let Some(v) = &cab {
-                s.cabinet = v.clone();
-            }
-            if let Some(v) = input {
-                s.input = v;
-            }
-            if let Some(v) = output {
-                s.output = v;
-            }
+            // A track keeping no amp of its own changes from what it plays.
+            let mut s = preferred::effective(&map, track, &preferences, nam.as_deref());
+            edits.apply(&mut s);
             s.write(&mut map);
             self.host.set_track_settings_of(t as u32, &map)?;
-            done.push(format!(
-                "track {} {:?}: {}, {}, cabinet {}, in {:+} dB, out {:+} dB",
-                t + 1,
-                track.name,
-                if s.on { "on" } else { "off" },
-                s.model.as_deref().unwrap_or("no model"),
-                cabinet_name(&s.cabinet),
-                s.input,
-                s.output
-            ));
+            done.push(format!("track {} {:?}: {}", t + 1, track.name, summary(&s)));
         }
         if done.is_empty() {
             return Err(invalid("no guitar or bass track to set"));
@@ -280,18 +353,17 @@ impl Tool for Amps {
             "levels_db": [LEVELS.0, LEVELS.1],
         });
         if let Some((_, score)) = self.host.score()? {
+            let preferences = preferences(&self.host)?;
+            let nam = crate::folder(&self.host);
             let mut tracks = Vec::new();
             for (i, t) in score.tracks.iter().enumerate().filter(|(_, t)| plays(t)) {
-                let s = Track::from_map(&self.host.track_settings(i as u32)?);
-                tracks.push(json!({
-                    "track": i + 1,
-                    "name": t.name,
-                    "on": s.on,
-                    "model": s.model,
-                    "cabinet": cabinet_name(&s.cabinet),
-                    "input": s.input,
-                    "output": s.output,
-                }));
+                let own = self.host.track_settings(i as u32)?;
+                let s = preferred::effective(&own, t, &preferences, nam.as_deref());
+                let mut entry = listed(&s);
+                entry["track"] = json!(i + 1);
+                entry["name"] = json!(t.name);
+                entry["changes"] = Value::Array(track_changes(t));
+                tracks.push(entry);
             }
             out["tracks"] = Value::Array(tracks);
         }
@@ -299,9 +371,131 @@ impl Tool for Amps {
     }
 }
 
+/// Track `t`'s amp changes, in score order, each with its place from 1.
+fn track_changes(t: &oxiguitar_plugin::score::Track) -> Vec<Value> {
+    let mut out = Vec::new();
+    for (si, staff) in t.staves.iter().enumerate() {
+        for (bi, bar) in staff.bars.iter().enumerate() {
+            for (vi, voice) in bar.voices.iter().enumerate() {
+                for (ki, beat) in voice.beats.iter().enumerate() {
+                    if let Some(c) = changes::of(beat) {
+                        let mut entry = listed(&c);
+                        entry["staff"] = json!(si + 1);
+                        entry["bar"] = json!(bi + 1);
+                        entry["voice"] = json!(vi + 1);
+                        entry["beat"] = json!(ki + 1);
+                        out.push(entry);
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+impl Tool for AmpChange {
+    fn run(&self, options: Option<&Value>) -> Result<String, Error> {
+        let Some(Value::Object(o)) = options else {
+            return Err(invalid(
+                "amp-change runs with options, such as {\"where\": {\"track\": \"Lead\", \"bars\": 9}, \"model\": \"Marshall\"}",
+            ));
+        };
+        const KEYS: [&str; 7] = [
+            "where", "remove", "on", "model", "cabinet", "input", "output",
+        ];
+        if let Some(k) = o.keys().find(|k| !KEYS.contains(&k.as_str())) {
+            return Err(invalid(format!(
+                "unknown option {k:?}; the options are {}",
+                KEYS.join(", ")
+            )));
+        }
+        let remove = match o.get("remove") {
+            None => false,
+            Some(Value::Bool(b)) => *b,
+            Some(_) => return Err(invalid("\"remove\" is true or false")),
+        };
+        let found = found(&self.host);
+        let edits = Edits::of(o, &found)?;
+        if remove == edits.any() {
+            return Err(invalid(if remove {
+                "remove takes the change off: give no amp options with it"
+            } else {
+                "amp-change needs something to set (on, model, cabinet, input, output), or remove"
+            }));
+        }
+        let (revision, mut score) = self
+            .host
+            .score()?
+            .ok_or_else(|| invalid("no score is open"))?;
+        let selection = self.host.selection()?;
+        let places = automation::Where::of(o)
+            .and_then(|w| w.beats(&score, selection))
+            .map_err(invalid)?;
+        let preferences = preferences(&self.host)?;
+        let nam = crate::folder(&self.host);
+        let mut done: Vec<String> = Vec::new();
+        let mut seen = Vec::new();
+        for p in places {
+            // The first beat named on each track.
+            if seen.contains(&p.track) {
+                continue;
+            }
+            seen.push(p.track);
+            let Some(track) = score.tracks.get(p.track) else {
+                continue;
+            };
+            if !plays(track) {
+                continue;
+            }
+            let own = self.host.track_settings(p.track as u32)?;
+            let start = preferred::effective(&own, track, &preferences, nam.as_deref());
+            let name = track.name.clone();
+            let Some(beat) = changes::beat_mut(&mut score, &p) else {
+                continue;
+            };
+            let at = format!(
+                "track {} {:?}, bar {}, beat {}",
+                p.track + 1,
+                name,
+                p.bar + 1,
+                p.beat + 1
+            );
+            if remove {
+                if changes::of(beat).is_some() {
+                    changes::write(beat, None);
+                    done.push(format!("{at}: removed"));
+                }
+                continue;
+            }
+            let mut s = changes::of(beat).unwrap_or(start);
+            edits.apply(&mut s);
+            changes::write(beat, Some(&s));
+            done.push(format!("{at}: {}", summary(&s)));
+        }
+        if done.is_empty() {
+            return Err(invalid(if remove {
+                "no amp change there to remove"
+            } else {
+                "no beat of a guitar or bass track there"
+            }));
+        }
+        self.host.apply(
+            revision,
+            if remove {
+                "Remove Amp Change"
+            } else {
+                "Amp Change"
+            },
+            score,
+        )?;
+        Ok(format!("Amp change: {}.", done.join("; ")))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::settings::Track;
 
     #[test]
     fn models_and_cabinets_are_found_by_path_file_or_part() {
@@ -360,22 +554,35 @@ mod tests {
 
     /// A core with a guitar, a bass and drums, keeping NAM's track
     /// settings.
-    #[derive(Default)]
     struct Core {
         settings: Mutex<Vec<String>>,
+        score: Mutex<Score>,
+        applied: Mutex<Vec<String>>,
     }
 
     fn song() -> Score {
-        use oxiguitar_plugin::score::{Instrument, Pitch, Staff, Track as T};
+        use oxiguitar_plugin::score::{Bar, Beat, Instrument, Pitch, Staff, Track as T, Voice};
+        // Two bars of two beats.
+        let bars = vec![
+            Bar {
+                voices: vec![Voice {
+                    beats: vec![Beat::default(), Beat::default()],
+                }],
+                ..Bar::default()
+            };
+            2
+        ];
         let strung = |name: &str, n: usize| T {
             name: name.into(),
             staves: vec![Staff {
                 tuning: vec![Pitch(40); n],
+                bars: bars.clone(),
                 ..Staff::default()
             }],
             ..T::default()
         };
         Score {
+            master_bars: vec![Default::default(); 2],
             tracks: vec![
                 strung("Lead", 6),
                 strung("Bass", 4),
@@ -385,7 +592,10 @@ mod tests {
                         midi_program: 0,
                         percussion: true,
                     },
-                    staves: vec![Staff::default()],
+                    staves: vec![Staff {
+                        bars: bars.clone(),
+                        ..Staff::default()
+                    }],
                     ..T::default()
                 },
             ],
@@ -398,8 +608,13 @@ mod tests {
             Ok(match request {
                 HostRequest::Score => HostAnswer::Score {
                     revision: 1,
-                    score: Some(Box::new(song())),
+                    score: Some(Box::new(self.score.lock().unwrap().clone())),
                 },
+                HostRequest::Apply { name, score, .. } => {
+                    self.applied.lock().unwrap().push(name);
+                    *self.score.lock().unwrap() = *score;
+                    HostAnswer::Done
+                }
                 HostRequest::Selection => HostAnswer::Selection(Some(Selection::Caret {
                     track: 1,
                     staff: 0,
@@ -415,6 +630,8 @@ mod tests {
                     self.settings.lock().unwrap()[track as usize] = settings;
                     HostAnswer::Done
                 }
+                // No model preferred.
+                HostRequest::Settings => HostAnswer::Settings("{}".into()),
                 _ => return Err(Error::not_found("no folders here")),
             })
         }
@@ -423,6 +640,8 @@ mod tests {
     fn host() -> (Host, Arc<Core>) {
         let core = Arc::new(Core {
             settings: Mutex::new(vec!["{}".into(); 3]),
+            score: Mutex::new(song()),
+            applied: Mutex::default(),
         });
         (Host::new(core.clone()), core)
     }
@@ -470,5 +689,61 @@ mod tests {
         assert_eq!(v["tracks"].as_array().unwrap().len(), 2);
         assert_eq!(v["tracks"][0]["on"], true);
         assert_eq!(v["tracks"][1]["name"], "Bass");
+    }
+
+    /// #44: amp-change puts a change on the first beat named on each guitar
+    /// or bass track, starting from what the track plays (or the change
+    /// already there), all in one step Undo takes back; remove takes it
+    /// off; amps lists the changes by place.
+    #[test]
+    fn amp_change_sets_changes_and_removes_them() {
+        let (host, core) = host();
+        core.settings.lock().unwrap()[0] = r#"{"on": true, "input": 3}"#.into();
+        let tool = AmpChange { host: host.clone() };
+        let run = |o: Value| tool.run(Some(&o));
+        let report = run(json!({"where": {"track": "all", "bars": 2}, "output": -6})).unwrap();
+        assert!(report.contains("Lead") && report.contains("Bass") && !report.contains("Drums"));
+        assert_eq!(*core.applied.lock().unwrap(), ["Amp Change"]);
+        let beat = |t: usize, bar: usize, b: usize| {
+            changes::of(
+                &core.score.lock().unwrap().tracks[t].staves[0].bars[bar].voices[0].beats[b],
+            )
+        };
+        let lead = beat(0, 1, 0).unwrap();
+        assert!(lead.on && lead.input == 3.0 && lead.output == -6.0);
+        assert!(beat(1, 1, 0).is_some_and(|c| !c.on && c.output == -6.0));
+        assert_eq!(beat(0, 1, 1), None);
+        assert_eq!(beat(0, 0, 0), None);
+        // Changing it again keeps what it had.
+        run(json!({"where": {"track": 1, "bars": 2}, "on": false})).unwrap();
+        let lead = beat(0, 1, 0).unwrap();
+        assert!(!lead.on && lead.output == -6.0);
+        let text = Amps { host: host.clone() }.run(None).unwrap();
+        let v: Value = oxiguitar_plugin::serde_json::from_str(&text).unwrap();
+        assert_eq!(v["tracks"][0]["changes"][0]["bar"], 2);
+        assert_eq!(v["tracks"][0]["changes"][0]["output"], -6.0);
+        run(json!({"where": {"track": "Bass", "bars": 2}, "remove": true})).unwrap();
+        assert_eq!(beat(1, 1, 0), None);
+        assert_eq!(
+            core.applied.lock().unwrap().last().unwrap(),
+            "Remove Amp Change"
+        );
+        for (o, says) in [
+            (
+                json!({"where": {"track": "Bass", "bars": 2}, "remove": true}),
+                "no amp change there",
+            ),
+            (json!({"remove": true, "on": true}), "no amp options"),
+            (json!({"where": {"track": 1}}), "something to set"),
+            (
+                json!({"where": {"track": "Drums"}, "on": true}),
+                "no beat of a guitar or bass",
+            ),
+            (json!({"gain": 1}), "unknown option"),
+            (json!({"where": {"bars": 9}, "on": true}), "bars are 1 to 2"),
+        ] {
+            let why = run(o.clone()).unwrap_err().to_string();
+            assert!(why.contains(says), "{o}: {why}");
+        }
     }
 }

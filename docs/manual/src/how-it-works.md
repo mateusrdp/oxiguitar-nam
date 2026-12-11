@@ -9,7 +9,7 @@ The plugin is an *effect*: it sits on a track after the instrument that plays it
 3. **The cabinet**, the impulse response, applied by convolution (an FFT, through the `rustfft` library).
 4. **Output** gain, the track's level after the amp.
 
-On the Track tab, effects stand in the order they play. The amp comes first, then the equalizer if you use one, and the arrows beside each section swap them. Settings are saved per track in the song's `.oxg` file beside it; the score itself doesn't change.
+On the Track tab, effects stand in the order they play. The amp comes first, then the equalizer if you use one, and the arrows beside each section swap them. Settings are saved per track in the song's `.oxg` file beside it; the score itself doesn't change. The models preferred for each kind of guitar and bass (Plugins → NAM Settings…) are yours, not the song's: they are kept in OxiGuitar's `settings.json`, under the plugin's id, and a track uses one only while it has no settings of its own.
 
 ## The engines
 
@@ -32,6 +32,9 @@ The four built-in cabinets are impulse responses from the BestPlugins Mega Pack 
 - **No amp knobs.** A profile is a snapshot of one setting. Only Input and Output are offered; there is no gain, bass, middle or treble that changes the amp itself. The equalizer plugin can shape the sound after it.
 - **No noise gate, no stereo.** The chain is mono and has no gate. Synthesised guitars have no hum to gate, so this rarely matters.
 - **It can't see the Sound section.** It doesn't know whether the track plays a clean or an already distorted guitar, so it only reminds you to feed it a clean one.
+- **An amp change switches at once.** On a changed beat the new amp takes over on that very sample, with no crossfade, so a change in the middle of a ringing note can click. Put changes where the music has a gap, or on the first beat of a new section.
+- **An amp change keeps the track's timing.** The track is lined up with the others by its own amp's delay. A change to an amp captured at another sample rate, or (on the faster engine) a change that turns the cabinet on or off, plays up to a couple of milliseconds early or late.
+- **Amp changes live in the `.oxg` file.** No score format holds them, so they are kept beside the song, like the track's own amp settings.
 - **No browsing or downloading.** You find models yourself and drop them in the folder; there is no TONE3000 browser.
 
 ## Left out on purpose

@@ -15,7 +15,7 @@
 //!   lines the track up with the others.
 //! - Everywhere else, where NeuralAmpModeler-rs can't build (Intel Macs,
 //!   `nam.oxp` on x86_64 Linux and Windows for processors without AVX2 and
-//!   FMA): nam-rs 0.4.0 for the model and `convolve` for the cabinet, with
+//!   FMA): nam-rs 0.5 for the model and `convolve` for the cabinet, with
 //!   no latency.
 //!
 //! The rest of the plugin (the model file's level and rate, whether it
@@ -125,7 +125,7 @@ fn build(
 
 /// Whether a capture of the gear type `gear_type` (its metadata) holds a
 /// cabinet already: the same reading in every build. The vocabulary is
-/// NAM's and TONE3000's, as nam-rs 0.4.0 reads it (`Metadata::includes_cab`,
+/// NAM's and TONE3000's, as nam-rs 0.5 reads it (`Metadata::includes_cab`,
 /// MIT, github.com/OpenSauce/nam-rs): case, spaces around and `-` against
 /// `_` don't matter; `cab` counts as a whole `_`-separated word only
 /// (never `cable`); NAM's undocumented `studio` and TONE3000's
@@ -163,11 +163,10 @@ impl Model {
     /// A model of its own from `file`.
     #[cfg(not(fast))]
     pub(crate) fn new(file: &File) -> Result<Model, String> {
-        let mut model = nam_rs::Model::from_nam(&file.file).map_err(|e| e.to_string())?;
-        // A fresh model's first sound is a transient against silence:
-        // spent now, not on the first note.
-        let mut warm = vec![0.0f32; model.receptive_field().max(1)];
-        model.process_buffer(&mut warm);
+        // Since nam-rs 0.5 `from_nam` hands the model back settled against
+        // silence, as NAM Core does (an LSTM for up to half a second), so
+        // its startup transient is spent here, not on the first note.
+        let model = nam_rs::Model::from_nam(&file.file).map_err(|e| e.to_string())?;
         Ok(Model { model })
     }
 
@@ -371,8 +370,6 @@ mod tests {
             let path = fixture(name);
             let file = nam_rs::NamModel::from_file(&path).unwrap();
             let mut ours = nam_rs::Model::from_nam(&file).unwrap();
-            let mut warm = vec![0.0f32; ours.receptive_field().max(1)];
-            ours.process_buffer(&mut warm);
             let mut theirs = Model::new(&File::read(&path).unwrap()).unwrap();
             let a = in_pieces(&x, |p| ours.process_buffer(p));
             let b = in_pieces(&x, |p| theirs.process(p));

@@ -196,6 +196,77 @@ fn our_nam_plugin_converts_the_rate_for_its_model() {
     let _ = std::fs::remove_dir_all(&scratch);
 }
 
+/// #44: through the host, an amp change on a beat switches the track's
+/// amp on that beat's frame, allocating nothing: the model plays until
+/// the change, and the change (amp off) lets the sound through untouched.
+#[test]
+fn an_amp_change_switches_the_model_through_the_host() {
+    use oxiguitar_host::api::class::InstrumentClass;
+    use oxiguitar_host::api::message::PlayedBeat;
+    use oxiguitar_host::api::score::Beat;
+
+    let (plugins, scratch) = nam_plugins("change");
+    let effect = plugins.effects_for(InstrumentClass::Fretted)[0];
+    let mut changed = Beat::default();
+    changed
+        .plugins
+        .insert("oxiguitar.nam".into(), r#"{"on": false}"#.into());
+    let prepare = PrepareEffect {
+        effect: "nam".into(),
+        rate: 48_000,
+        frames: 512,
+        track: PreparedTrack {
+            info: TrackInfo {
+                index: 0,
+                name: "Lead".into(),
+                class: InstrumentClass::Fretted,
+            },
+            program: 29,
+            percussion: false,
+            tuning: vec![64, 59, 55, 50, 45, 40],
+            capo: 0,
+            settings: r#"{"on": true, "model": "Amps/wavenet.nam", "cabinet": "none"}"#.into(),
+        },
+        beats: vec![PlayedBeat {
+            start: 0.5,
+            end: 1.0,
+            staff: 0,
+            bar: 1,
+            voice: 0,
+            beat: 0,
+            content: Box::new(changed),
+        }],
+    };
+    let mut amp = plugins.prepare_effect(effect, prepare).unwrap();
+    let step = 1.0 / 48_000.0;
+    let (frames, pieces) = (300, 160);
+    let mut allocated = 0;
+    let (mut before, mut after) = (0.0f32, 0.0f32);
+    for k in 0..pieces {
+        let input: Vec<f32> = (0..frames)
+            .map(|n| (((k * frames + n) as f32) * 0.06).sin() * 0.3)
+            .collect();
+        let (mut l, mut r) = (input.clone(), input.clone());
+        let mark = amp.allocations();
+        assert!(amp.process(&mut l, &mut r, (k * frames) as f64 * step, step));
+        if k > 0 {
+            allocated += amp.allocations().saturating_sub(mark);
+        }
+        for (n, (out, x)) in l.iter().zip(&input).enumerate() {
+            let diff = (out - x).abs();
+            if k * frames + n < 24_000 {
+                before = before.max(diff);
+            } else {
+                after = after.max(diff);
+            }
+        }
+    }
+    assert!(before > 0.01, "the model plays before the change: {before}");
+    assert_eq!(after, 0.0, "the sound passes untouched after it");
+    assert_eq!(allocated, 0, "nothing allocated while it switches");
+    let _ = std::fs::remove_dir_all(&scratch);
+}
+
 /// The NAM plugin's build for x86-64-v3 processors (nam-x86-64-v3.oxp, made
 /// by build-oxp.sh on x86_64 Linux and Windows), when
 /// `OXIGUITAR_TEST_NAM_X86_64_V3` names it (CI's "NAM for x86-64-v3" job):
