@@ -14,6 +14,7 @@ use oxiguitar_plugin::serde_json::{Map, Value as Json};
 use oxiguitar_plugin::{Error, Host, TrackView, Ui, Value};
 
 use crate::files::{self, Found};
+use crate::preferred::Preferences;
 use crate::settings::{Cabinet, LEVELS, Track};
 
 /// The section's side in the plugin: the track's settings as the Track
@@ -30,6 +31,27 @@ impl Section {
             host,
             settings: Mutex::new(Map::new()),
         }
+    }
+
+    /// The preferred model's settings for track `index`, by its
+    /// instrument; the score is asked for only when some model is
+    /// preferred.
+    fn preferred(&self, index: u32) -> Result<Option<Track>, Error> {
+        let preferences = Preferences::from_settings(&self.host.settings()?);
+        if preferences.models.is_empty() {
+            return Ok(None);
+        }
+        let Some((_, score)) = self.host.score()? else {
+            return Ok(None);
+        };
+        Ok(score
+            .tracks
+            .get(index as usize)
+            .filter(|t| !t.instrument.percussion)
+            .and_then(|t| {
+                let nam = crate::folder(&self.host);
+                preferences.track(t.instrument.midi_program, nam.as_deref())
+            }))
     }
 
     fn found(&self) -> Found {
@@ -188,9 +210,18 @@ impl Ui for Section {
         if view != crate::SECTION {
             return Ok(());
         }
-        let settings: Map<String, Json> = track
+        let mut settings: Map<String, Json> = track
             .and_then(|t| oxiguitar_plugin::serde_json::from_str(&t.settings).ok())
             .unwrap_or_default();
+        // A track that keeps no amp of its own plays through its
+        // instrument's preferred model (#39): the section shows that, and
+        // starts from it when the user changes something.
+        if let Some(t) = track
+            && settings.is_empty()
+            && let Some(preferred) = self.preferred(t.track.index)?
+        {
+            preferred.write(&mut settings);
+        }
         let properties = properties(&settings, &self.found());
         *self.settings.lock().unwrap_or_else(|e| e.into_inner()) = settings;
         self.host.set_view(crate::SECTION, properties)
@@ -331,6 +362,96 @@ mod tests {
         let p = properties(&settings, &found);
         assert_eq!(get(&p, "model"), &Value::Number(2.0));
         assert_eq!(get(&p, "cabinet"), &Value::Number(last));
+    }
+
+    /// #39: a track keeping no amp of its own shows its instrument's
+    /// preferred model, on, and a change starts from it; a track with
+    /// settings of its own shows them.
+    #[test]
+    fn a_track_without_its_own_amp_shows_its_preferred_model() {
+        use std::sync::Arc;
+
+        use oxiguitar_plugin::api::message::{FolderPlaces, HostAnswer, HostRequest, TrackInfo};
+        use oxiguitar_plugin::score::{Instrument, Score, Track as T};
+        use oxiguitar_plugin::{HostServices, InstrumentClass};
+
+        struct Core {
+            nam: std::path::PathBuf,
+            view: Mutex<Vec<(String, Value)>>,
+            track: Mutex<Option<String>>,
+        }
+        impl HostServices for Core {
+            fn request(&self, request: HostRequest<'_>) -> Result<HostAnswer<'static>, Error> {
+                Ok(match request {
+                    HostRequest::Settings => {
+                        HostAnswer::Settings(r#"{"preferred": {"29": "Plexi.nam"}}"#.into())
+                    }
+                    HostRequest::Folder { .. } => HostAnswer::Folder(FolderPlaces {
+                        user: self.nam.to_string_lossy().into_owned(),
+                        others: Vec::new(),
+                    }),
+                    HostRequest::Score => HostAnswer::Score {
+                        revision: 1,
+                        score: Some(Box::new(Score {
+                            tracks: vec![T {
+                                instrument: Instrument {
+                                    midi_program: 29,
+                                    percussion: false,
+                                },
+                                ..T::default()
+                            }],
+                            ..Score::default()
+                        })),
+                    },
+                    HostRequest::SetView { properties, .. } => {
+                        *self.view.lock().unwrap() = properties;
+                        HostAnswer::Done
+                    }
+                    HostRequest::SetTrackSettings { settings, .. } => {
+                        *self.track.lock().unwrap() = Some(settings);
+                        HostAnswer::Done
+                    }
+                    other => panic!("unexpected {other:?}"),
+                })
+            }
+        }
+        let nam = std::env::temp_dir().join(format!(
+            "oxiguitar-nam-section-preferred-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&nam);
+        std::fs::create_dir_all(&nam).unwrap();
+        std::fs::write(nam.join("Plexi.nam"), "{}").unwrap();
+        let core = Arc::new(Core {
+            nam: nam.clone(),
+            view: Mutex::default(),
+            track: Mutex::default(),
+        });
+        let section = Section::new(Host::new(core.clone()));
+        let view = |settings: &str| TrackView {
+            track: TrackInfo {
+                index: 0,
+                name: "Rhythm".into(),
+                class: InstrumentClass::Fretted,
+            },
+            settings: settings.into(),
+        };
+        section.shown(crate::SECTION, Some(&view("{}"))).unwrap();
+        {
+            let p = core.view.lock().unwrap();
+            assert_eq!(get(&p, "on"), &Value::Bool(true));
+            assert_eq!(get(&p, "model"), &Value::Number(1.0));
+        }
+        section
+            .callback(crate::SECTION, "output-slid", vec![Value::Number(-6.0)])
+            .unwrap();
+        let t = Track::from_text(core.track.lock().unwrap().as_deref().unwrap());
+        assert!(t.on && t.model.as_deref() == Some("Plexi.nam") && t.output == -6.0);
+        section
+            .shown(crate::SECTION, Some(&view(r#"{"on": false}"#)))
+            .unwrap();
+        assert_eq!(get(&core.view.lock().unwrap(), "on"), &Value::Bool(false));
+        let _ = std::fs::remove_dir_all(&nam);
     }
 
     /// The file compiles as OxiGuitar compiles it, with every property and

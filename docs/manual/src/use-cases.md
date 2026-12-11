@@ -45,9 +45,19 @@ Both work while the song plays, so set them by ear.
 
 Each track has its own section. A rhythm guitar through one amp, a lead through another and the bass through a bass amp all play together.
 
+## Pick an amp for each kind of guitar
+
+If you mostly play through the same few amps, pick them once instead of on every track. **Plugins → NAM Settings…** lists every kind of guitar and bass a track can be (nylon-string, steel-string, jazz, clean, muted, overdriven and distortion guitar, guitar harmonics, and the eight basses), each with a list of your models and **(none)** at the top. OK keeps what you picked; Cancel forgets it.
+
+From then on, a guitar or bass track that has no amp settings of its own plays through the model you picked for its instrument, in any song you open. Its Amp Model section shows that model, and the amp on. Anything you set on the track itself wins: pick another model, or none, and that track keeps your choice. A track whose song already keeps an amp for it in its `.oxg` file keeps that one too. **(none)** leaves that kind of guitar alone.
+
+When you open a song with such tracks, OxiGuitar asks whether to set them to your preferred models. **Set** writes each one into its track, so the song keeps it (saved in its `.oxg` file when you save) and plays the same if you change your preferences later; Edit → Undo takes each track back. **Leave** writes nothing, and the tracks still play through your preferred models. Tick **Don't ask again** to stop the question; **Ask to set preferred profiles** in NAM Settings turns it back on.
+
+The instruments are General MIDI's, the ones a track's instrument list offers. General MIDI has no twelve-string guitar, so a twelve-string track uses whichever guitar its instrument is set to.
+
 ## Let another plugin set the amps
 
-Other plugins can set a track's amp for you, through two tools of this plugin that are in no menu: `amp` and `amps`. The AI assistant uses them when you ask it something like "put the Marshall model on the rhythm guitar" or "turn the amp off on every track". They do exactly what the Amp Model section does, and Edit, Undo takes each change back. A model is named by its file, or by a part of its name that only one file has; if two files match, the plugin asks for more of the name.
+Other plugins can set a track's amp for you, through two tools of this plugin that are in no menu: `amp` and `amps`. The AI assistant uses them when you ask it something like "put the Marshall model on the rhythm guitar" or "turn the amp off on every track". They do exactly what the Amp Model section does (a track playing through a preferred model starts from it), and Edit, Undo takes each change back. A model is named by its file, or by a part of its name that only one file has; if two files match, the plugin asks for more of the name.
 
 ## Put the equalizer before or after the amp
 

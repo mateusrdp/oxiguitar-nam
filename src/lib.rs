@@ -10,6 +10,10 @@
 //!   `plugins` and `soundfonts`); nothing is ever fetched.
 //! - `settings` is a track's choice; `section` shows it in the track
 //!   dialog.
+//! - `preferred` is the model preferred for each kind of guitar and bass,
+//!   which a track keeping no amp of its own plays through; `dialogs` sets
+//!   them (Plugins > NAM Settings…) and, when a score opens, offers to
+//!   write them into such tracks (#39).
 //! - `engine` reads the model file and plays the model and the cabinet:
 //!   NeuralAmpModeler-rs 4.0 (Apache-2.0) wherever it builds, several
 //!   times faster (aarch64 under Linux, macOS and Windows, and on x86_64
@@ -26,14 +30,17 @@ use std::time::SystemTime;
 
 use oxiguitar_plugin::audio::PrepareEffect;
 use oxiguitar_plugin::{
-    Advice, Effect, Error, ErrorKind, Host, Link, Plugin, Processor, Ui, Update,
+    Advice, Effect, Error, ErrorKind, Event, Host, Link, Plugin, Processor, TrackView, Ui, Update,
+    Value,
 };
 
 pub(crate) mod automation;
 #[cfg_attr(all(fast, not(test)), allow(dead_code))]
 pub(crate) mod convolve;
+pub(crate) mod dialogs;
 pub mod engine;
 pub(crate) mod files;
+pub(crate) mod preferred;
 pub(crate) mod resample;
 pub(crate) mod section;
 pub(crate) mod settings;
@@ -103,6 +110,7 @@ pub struct NamPlugin {
     section: section::Section,
     amp: automation::Amp,
     amps: automation::Amps,
+    windows: dialogs::Windows,
     loaded: Mutex<Vec<Loaded>>,
 }
 
@@ -234,6 +242,7 @@ impl Plugin for NamPlugin {
             section: section::Section::new(host.clone()),
             amp: automation::Amp { host: host.clone() },
             amps: automation::Amps { host: host.clone() },
+            windows: dialogs::Windows::new(host.clone()),
             host,
             loaded: Mutex::default(),
         })
@@ -247,22 +256,62 @@ impl Plugin for NamPlugin {
         match id {
             "amp" => Some(&self.amp),
             "amps" => Some(&self.amps),
+            dialogs::SETTINGS => Some(&self.windows),
             _ => None,
         }
     }
 
     fn ui(&self) -> Option<&dyn Ui> {
-        Some(&self.section)
+        Some(self)
+    }
+
+    fn event(&self, event: &Event) {
+        if let Event::ScoreOpened { .. } = event
+            && let Err(e) = self.windows.score_opened()
+        {
+            self.host.notify(
+                oxiguitar_plugin::Level::Warning,
+                format!("NAM couldn't offer the preferred amp models: {e}"),
+            );
+        }
+    }
+}
+
+/// The section and the windows, by view.
+impl Ui for NamPlugin {
+    fn shown(&self, view: &str, track: Option<&TrackView>) -> Result<(), Error> {
+        self.section.shown(view, track)
+    }
+
+    fn callback(&self, view: &str, callback: &str, args: Vec<Value>) -> Result<(), Error> {
+        if view == SECTION {
+            self.section.callback(view, callback, args)
+        } else {
+            self.windows.callback(view, callback, &args)
+        }
+    }
+
+    fn closed(&self, view: &str, _accepted: bool) -> Result<(), Error> {
+        self.windows.closed(view)
     }
 }
 
 impl Effect for NamPlugin {
     fn prepare(&self, prepare: &PrepareEffect) -> Result<Box<dyn Processor>, Error> {
-        let track = Track::from_text(&prepare.track.settings);
+        let nam = folder(&self.host);
+        // A track keeping no amp of its own plays through its instrument's
+        // preferred model (#39).
+        let track = if preferred::unset(&prepare.track.settings) && !prepare.track.percussion {
+            let preferences = preferred::Preferences::from_settings(&self.host.settings()?);
+            preferences
+                .track(prepare.track.program, nam.as_deref())
+                .unwrap_or_default()
+        } else {
+            Track::from_text(&prepare.track.settings)
+        };
         if !track.on {
             return Ok(Box::new(Through));
         }
-        let nam = folder(&self.host);
         let present = nam.as_deref().map(files::find).unwrap_or_default();
         let frames = (prepare.frames as usize).max(1);
         let mut model = None;
@@ -567,5 +616,84 @@ mod advice {
         assert!(advised(&["a.nam"], &[], Some(true)).is_empty());
         assert_eq!(advised(&[], &["4x12.wav"], Some(false)), [ADVICE_NO_MODEL]);
         assert!(advised(&["a.nam"], &["4x12.wav"], None).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod preferred_play {
+    use std::sync::Arc;
+
+    use oxiguitar_plugin::api::message::{
+        FolderPlaces, HostAnswer, HostRequest, PreparedTrack, TrackInfo,
+    };
+    use oxiguitar_plugin::{HostServices, InstrumentClass, Plugin};
+
+    use super::*;
+
+    /// A core whose nam folder holds the fixture model, preferred for
+    /// overdriven guitars.
+    struct Core(PathBuf);
+
+    impl HostServices for Core {
+        fn request(&self, request: HostRequest<'_>) -> Result<HostAnswer<'static>, Error> {
+            Ok(match request {
+                HostRequest::Settings => {
+                    HostAnswer::Settings(r#"{"preferred": {"29": "Amps/wavenet.nam"}}"#.into())
+                }
+                HostRequest::Folder { .. } => HostAnswer::Folder(FolderPlaces {
+                    user: self.0.to_string_lossy().into_owned(),
+                    others: Vec::new(),
+                }),
+                _ => HostAnswer::Done,
+            })
+        }
+    }
+
+    fn prepare(program: u8, percussion: bool, settings: &str) -> PrepareEffect {
+        PrepareEffect {
+            effect: EFFECT.into(),
+            rate: 44_100,
+            frames: 512,
+            track: PreparedTrack {
+                info: TrackInfo {
+                    index: 0,
+                    name: "Lead".into(),
+                    class: InstrumentClass::Fretted,
+                },
+                program,
+                percussion,
+                tuning: vec![64, 59, 55, 50, 45, 40],
+                capo: 0,
+                settings: settings.into(),
+            },
+            beats: Vec::new(),
+        }
+    }
+
+    /// #39: a track keeping no amp of its own plays through its
+    /// instrument's preferred model (the model, captured at 48 kHz, makes
+    /// a 44.1 kHz track late by the rate conversion); anything of the
+    /// track's own, another instrument or drums keep their plain sound.
+    #[test]
+    fn a_track_without_its_own_amp_plays_its_preferred_model() {
+        let nam = std::env::temp_dir().join(format!(
+            "oxiguitar-nam-preferred-play-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&nam);
+        std::fs::create_dir_all(nam.join("Amps")).unwrap();
+        std::fs::copy(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/nam/wavenet.nam"),
+            nam.join("Amps/wavenet.nam"),
+        )
+        .unwrap();
+        let plugin = NamPlugin::start(Host::new(Arc::new(Core(nam.clone())))).unwrap();
+        let latency = |p: PrepareEffect| plugin.prepare(&p).unwrap().latency();
+        assert!(latency(prepare(29, false, "")) > 0);
+        assert!(latency(prepare(29, false, "{}")) > 0);
+        assert_eq!(latency(prepare(29, false, r#"{"on": false}"#)), 0);
+        assert_eq!(latency(prepare(27, false, "{}")), 0);
+        assert_eq!(latency(prepare(29, true, "{}")), 0);
+        let _ = std::fs::remove_dir_all(&nam);
     }
 }

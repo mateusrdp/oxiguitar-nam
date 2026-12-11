@@ -57,8 +57,10 @@
           "input": { "type": "number", "minimum": -24, "maximum": 24, "description": "Level before the model, dB" },
           "output": { "type": "number", "minimum": -24, "maximum": 24, "description": "Level after everything, dB" } } } },
     { "id": "amps", "name": "Amps", "description": "Automation: lists, as JSON, the amp models and cabinets that can be picked and each guitar and bass track's amp.", "hidden": true, "edits": false,
-      "options": { "type": "object", "additionalProperties": false, "properties": {} } }
+      "options": { "type": "object", "additionalProperties": false, "properties": {} } },
+    { "id": "settings", "name": "NAM Settings…", "description": "Picks the amp model each kind of guitar and bass plays through when its track has none of its own.", "edits": false }
   ],
+  "events": ["score"],
   "ui": "ui/nam.slint",
   "views": [
     {
@@ -67,7 +69,9 @@
       "place": "track",
       "title": "Amp Model",
       "plays": ["fretted", "fretless"]
-    }
+    },
+    { "id": "settings", "component": "NamSettings", "place": "window" },
+    { "id": "ask", "component": "NamAsk", "place": "window" }
   ],
   "needs": [
     {

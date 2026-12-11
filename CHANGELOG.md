@@ -6,8 +6,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Preferred amp models** (#39): Plugins → NAM Settings… picks a model, or (none), for each kind of guitar and bass (General MIDI's eight guitars and eight basses). A guitar or bass track with no amp settings of its own then plays through its instrument's preferred model, in any song, and its Amp Model section shows it; anything set on the track, or kept for it in the song's `.oxg` file, wins. Opening a song with such tracks asks whether to set them to the preferred models (Set writes each into its track, one step Undo takes back per track; Leave writes nothing), with "Don't ask again"; "Ask to set preferred profiles" in NAM Settings turns the question back on. The automation tools start from and list what such a track plays.
+
 ### Security
 
+- **serde 1.0.230**: 1.0.229 was yanked, which failed the licence and advisory check.
 - **serde_json 1.0.157** (RUSTSEC-2026-0649, RUSTSEC-2026-0650): a JSON value from untrusted input could overflow the stack, and a `RawValue` read from a map skipped validation.
 
 ## [0.10.1] - 2026-12-07
