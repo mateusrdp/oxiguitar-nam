@@ -18,7 +18,7 @@
 //!   NeuralAmpModeler-rs 4.0 (Apache-2.0) wherever it builds, several
 //!   times faster (aarch64 under Linux, macOS and Windows, and on x86_64
 //!   Linux and Windows the build for x86-64-v3 processors,
-//!   `nam-x86-64-v3.oxp`, with its own manifest); elsewhere nam-rs 0.4.0
+//!   `nam-x86-64-v3.oxp`, with its own manifest); elsewhere nam-rs 0.5
 //!   (MIT) and `convolve` (with no latency). Both used exactly as published. The model plays at the rate it was captured at: a track
 //!   played at another rate goes there and back through `resample`.
 //! - Four cabinet responses from Guitarix's BestPlugins pack
