@@ -21,7 +21,8 @@ use oxiguitar_plugin::serde_json::{Map, Value, json};
 use oxiguitar_plugin::{Error, ErrorKind, Host, Tool, automation};
 
 use crate::files::{self, Found};
-use crate::settings::{Cabinet, LEVELS, Track};
+use crate::preferred::{self, Preferences};
+use crate::settings::{Cabinet, LEVELS};
 
 /// The tool `amp`.
 #[derive(Debug)]
@@ -47,6 +48,11 @@ fn found(host: &Host) -> Found {
         .unwrap_or_default()
 }
 
+/// The preferred models (#39).
+fn preferences(host: &Host) -> Result<Preferences, Error> {
+    Ok(Preferences::from_settings(&host.settings()?))
+}
+
 /// The open score, or why there is none.
 fn score(host: &Host) -> Result<Score, Error> {
     host.score()?
@@ -56,7 +62,7 @@ fn score(host: &Host) -> Result<Score, Error> {
 
 /// Whether NAM plays track `t` (the manifest's `plays`: fretted and
 /// fretless instruments, never drums).
-fn plays(t: &oxiguitar_plugin::score::Track) -> bool {
+pub(crate) fn plays(t: &oxiguitar_plugin::score::Track) -> bool {
     !t.instrument.percussion && t.staves.first().is_some_and(|s| !s.tuning.is_empty())
 }
 
@@ -202,6 +208,8 @@ impl Tool for Amp {
             t.as_str()
                 .is_some_and(|s| s.trim().eq_ignore_ascii_case("all"))
         });
+        let preferences = preferences(&self.host)?;
+        let nam = crate::folder(&self.host);
         let mut done = Vec::new();
         for t in tracks(&self.host, &score, o.get("track"))? {
             let Some(track) = score.tracks.get(t) else {
@@ -219,7 +227,8 @@ impl Tool for Amp {
                 )));
             }
             let mut map: Map<String, Value> = self.host.track_settings(t as u32)?;
-            let mut s = Track::from_map(&map);
+            // A track keeping no amp of its own changes from what it plays.
+            let mut s = preferred::effective(&map, track, &preferences, nam.as_deref());
             if let Some(v) = on {
                 s.on = v;
             }
@@ -280,9 +289,12 @@ impl Tool for Amps {
             "levels_db": [LEVELS.0, LEVELS.1],
         });
         if let Some((_, score)) = self.host.score()? {
+            let preferences = preferences(&self.host)?;
+            let nam = crate::folder(&self.host);
             let mut tracks = Vec::new();
             for (i, t) in score.tracks.iter().enumerate().filter(|(_, t)| plays(t)) {
-                let s = Track::from_map(&self.host.track_settings(i as u32)?);
+                let own = self.host.track_settings(i as u32)?;
+                let s = preferred::effective(&own, t, &preferences, nam.as_deref());
                 tracks.push(json!({
                     "track": i + 1,
                     "name": t.name,
@@ -302,6 +314,7 @@ impl Tool for Amps {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::settings::Track;
 
     #[test]
     fn models_and_cabinets_are_found_by_path_file_or_part() {
@@ -415,6 +428,8 @@ mod tests {
                     self.settings.lock().unwrap()[track as usize] = settings;
                     HostAnswer::Done
                 }
+                // No model preferred.
+                HostRequest::Settings => HostAnswer::Settings("{}".into()),
                 _ => return Err(Error::not_found("no folders here")),
             })
         }

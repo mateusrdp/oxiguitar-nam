@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
+// The plugin's two windows (#39) are at the end: NAM Settings and the
+// question asked when a score opens.
+//
 // The Track tab's section "Amp Model": the amp's on/off button beside the
 // model, the cabinet (a speaker icon), and the levels before and after. No
 // captions, hints or links (mateusrdp/oxiguitar#353). The plugin sets every
 // property (src/section.rs) and hears what the user changes.
 
-import { ComboBox, Palette, Slider } from "std-widgets.slint";
+import { Button, CheckBox, ComboBox, Palette, Slider } from "std-widgets.slint";
 
 component Level {
     in property <string> title;
@@ -138,6 +141,98 @@ export component NamSection {
             minimum: root.minimum;
             maximum: root.maximum;
             slid(v) => { root.output-slid(v); }
+        }
+    }
+}
+
+// Plugins > NAM Settings...: a model per kind of guitar and bass, "(none)"
+// first. The plugin keeps a draft; OK saves it, Cancel forgets it.
+export component NamSettings inherits Window {
+    title: "NAM Settings";
+    in property <[string]> instruments;
+    in property <[string]> models;
+    in property <[int]> picked;
+    in-out property <bool> ask;
+    callback model-chosen(int, int);
+    callback ask-toggled(bool);
+    callback ok();
+    callback cancel();
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 6px;
+        for name[i] in root.instruments: HorizontalLayout {
+            spacing: 8px;
+            Text {
+                text: name;
+                min-width: 180px;
+                vertical-alignment: center;
+            }
+            ComboBox {
+                min-width: 240px;
+                model: root.models;
+                current-index: root.picked[i];
+                selected => { root.model-chosen(i, self.current-index); }
+            }
+        }
+        CheckBox {
+            text: "Ask to set preferred profiles";
+            checked <=> root.ask;
+            toggled => { root.ask-toggled(self.checked); }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Button {
+                text: "OK";
+                primary: true;
+                clicked => { root.ok(); }
+            }
+            Button {
+                text: "Cancel";
+                clicked => { root.cancel(); }
+            }
+        }
+    }
+}
+
+// Asked when a score opens with guitar or bass tracks that have no amp of
+// their own and a preferred model for their instrument.
+export component NamAsk inherits Window {
+    title: "Preferred Amp Models";
+    in property <[string]> tracks;
+    in-out property <bool> dont-ask;
+    callback dont-ask-toggled(bool);
+    callback set();
+    callback leave();
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 6px;
+        Text {
+            text: "Set these tracks' amp models to your preferred ones?";
+        }
+        for line in root.tracks: Text {
+            text: line;
+            opacity: 0.7;
+        }
+        CheckBox {
+            text: "Don't ask again";
+            checked <=> root.dont-ask;
+            toggled => { root.dont-ask-toggled(self.checked); }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Button {
+                text: "Set";
+                primary: true;
+                clicked => { root.set(); }
+            }
+            Button {
+                text: "Leave";
+                clicked => { root.leave(); }
+            }
         }
     }
 }

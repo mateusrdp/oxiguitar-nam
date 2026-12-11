@@ -9,7 +9,7 @@ The plugin is an *effect*: it sits on a track after the instrument that plays it
 3. **The cabinet**, the impulse response, applied by convolution (an FFT, through the `rustfft` library).
 4. **Output** gain, the track's level after the amp.
 
-On the Track tab, effects stand in the order they play. The amp comes first, then the equalizer if you use one, and the arrows beside each section swap them. Settings are saved per track in the song's `.oxg` file beside it; the score itself doesn't change.
+On the Track tab, effects stand in the order they play. The amp comes first, then the equalizer if you use one, and the arrows beside each section swap them. Settings are saved per track in the song's `.oxg` file beside it; the score itself doesn't change. The models preferred for each kind of guitar and bass (Plugins → NAM Settings…) are yours, not the song's: they are kept in OxiGuitar's `settings.json`, under the plugin's id, and a track uses one only while it has no settings of its own.
 
 ## The engines
 
