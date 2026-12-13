@@ -2,652 +2,4188 @@
   "version": "1.0.0",
   "project": {
     "name": "oxiguitar-nam",
-    "description": "oxiguitar-nam plugin for OxiGuitar",
     "languages": [
-      "json",
       "rust",
+      "yaml",
+      "markdown",
+      "toml",
+      "shell",
+      "python",
       "slint",
-      "toml"
+      "json"
     ],
     "frameworks": [
       "Slint"
     ],
-    "analyzedAt": "2026-11-26T22:00:00.000Z",
-    "analyzedCommit": "df16a2f4d8edc2520467b9126746121e137447bd"
+    "description": "The neural amp modeller plugin for OxiGuitar: amp models (Neural Amp Modeler captures) and cabinet impulse responses on guitar and bass tracks, convolved through the track's signal, set in the Track tab's Amp Model section, shipped as nam.oxp and loaded by OxiGuitar.",
+    "analyzedAt": "2026-12-11T15:28:46.000Z",
+    "gitCommitHash": "6b2d18e49fbbb086d3306281361da1a9403c1e77"
   },
   "nodes": [
     {
-      "id": "file:.github/workflows/ci.yml",
+      "id": "pipeline:.github/workflows/ci.yml",
       "type": "pipeline",
-      "name": "CI",
-      "summary": "Build and test",
+      "name": "ci.yml",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "Continuous integration for every push and pull request: formatting, lint and docs, cargo test and the Features page check over a six-system matrix (Linux, Windows and macOS on x86_64 and ARM64, plus an MSRV leg), cargo-deny for licences and advisories, and the two special builds — x86-64-v3 (the MIDI plugin through scripts/midi.sh, build-oxp.sh, and the built file through the contract suite) and aarch64 (clippy and the engine agreement tests). The ci-success job passes only if every other job passed, and branch protection requires it. System packages go through scripts/apt-install.sh; the tests need the MIDI plugin the build pins (MIDI_REF v0.6.0).",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "testing",
+        "linting"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/ci.yml"
+      "complexity": "complex",
+      "languageNotes": "GitHub Actions runs jobs in parallel and steps sequentially within a job; a matrix multiplies one job across systems, the Rust jobs wait for a Cargo.toml (the rust job), and a single ci-success job is the one check branch protection requires."
     },
     {
-      "id": "file:.github/workflows/docs.yml",
+      "id": "pipeline:.github/workflows/docs.yml",
       "type": "pipeline",
-      "name": "Docs",
-      "summary": "Documentation build",
+      "name": "docs.yml",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "Builds and publishes the manual (docs/manual/) with mdBook v0.5.4: on pull requests that touch it, builds it, so broken links and missing pages fail before the merge; on pushes to main that touch it, and by hand, builds it and publishes it to GitHub Pages (https://mateusrdp.github.io/oxiguitar-nam/).",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "documentation",
+        "mdbook"
       ],
       "complexity": "simple",
-      "filePath": ".github/workflows/docs.yml"
+      "languageNotes": "GitHub Pages must use GitHub Actions as its source and the github-pages environment must allow main; rulesets don't count as protected branches there, so main is listed by name."
     },
     {
-      "id": "file:.github/workflows/publish.yml",
+      "id": "pipeline:.github/workflows/publish.yml",
       "type": "pipeline",
-      "name": "Publish",
-      "summary": "Publish artifacts",
+      "name": "publish.yml",
+      "filePath": ".github/workflows/publish.yml",
+      "summary": "Tells the package repositories and winget when the maintainer publishes a release: delegates to oxiguitar-packages' reusable workflow plugin-publish.yml@main, which checks the release holds every file and sum and then sends the event. Needs the secrets PACKAGES_TOKEN and WINGET_TOKEN; without them nothing is sent and the run says so. Runs on a published release and by hand with a tag input; not submitted to winget yet.",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "release",
+        "packaging"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/publish.yml"
+      "complexity": "simple"
     },
     {
-      "id": "file:.github/workflows/release.yml",
+      "id": "pipeline:.github/workflows/release.yml",
       "type": "pipeline",
-      "name": "Release",
-      "summary": "Create releases",
+      "name": "release.yml",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "Test builds and releases: delegates to oxiguitar-packages' reusable workflow plugin-release.yml@main, which runs build-oxp.sh on each system and makes a zip per target, a .deb and an .rpm, a per-user Windows installer, a macOS .pkg and SHA256SUMS. On pull requests and pushes to develop or main nothing is released — the files stay under the run for 14 days with a ~dev version (the test builds); on a pushed v* tag it makes a draft release, and publishing the draft starts publish.yml. The tests are off (ci.yml ran them on six systems); the packages depend on oxiguitar-midi >= 0.1.0.",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "release",
+        "packaging"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/release.yml"
+      "complexity": "moderate"
     },
     {
-      "id": "file:manifest.json",
-      "type": "config",
-      "name": "manifest.json",
-      "summary": "Plugin manifest",
-      "tags": [
-        "config"
-      ],
-      "complexity": "simple",
-      "filePath": "manifest.json"
-    },
-    {
-      "id": "file:README.md",
-      "type": "document",
-      "name": "README",
-      "summary": "NAM plugin: Neural Amp Modeller profiler support",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "README.md"
-    },
-    {
-      "id": "file:CHANGELOG.md",
-      "type": "document",
-      "name": "CHANGELOG",
-      "summary": "Version history",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "CHANGELOG.md"
-    },
-    {
-      "id": "file:CONTRIBUTING.md",
-      "type": "document",
-      "name": "CONTRIBUTING",
-      "summary": "Contributor guidelines",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "CONTRIBUTING.md"
-    },
-    {
-      "id": "file:Cargo.toml",
+      "id": "config:Cargo.toml",
       "type": "config",
       "name": "Cargo.toml",
-      "summary": "Dependencies",
+      "filePath": "Cargo.toml",
+      "summary": "The crate manifest for oxiguitar-nam-plugin v0.11.0: Rust edition 2024, MSRV 1.99, GPL-3.0-or-later. The SDK (oxiguitar-plugin) and the test crates come from OxiGuitar's repository at tag v0.29.0 (nothing on crates.io), rustfft 6.4.1 does the convolution's transforms, and the engine library is chosen by target: nam-rs 0.5.1 wherever NeuralAmpModeler-rs cannot build, NeuralAmpModeler-rs 4.0.0 on aarch64 always and on x86_64 Linux and Windows with the x86-64-v3 feature. Lints deny unsafe_code (except the two attributes export_plugin! generates) and warn on missing docs; the release profile uses thin LTO, one codegen unit and stripped symbols.",
       "tags": [
-        "config"
+        "configuration",
+        "rust",
+        "cargo",
+        "dependencies"
       ],
-      "complexity": "simple",
-      "filePath": "Cargo.toml"
+      "complexity": "moderate"
     },
     {
-      "id": "file:clippy.toml",
+      "id": "config:clippy.toml",
       "type": "config",
       "name": "clippy.toml",
-      "summary": "Clippy config",
+      "filePath": "clippy.toml",
+      "summary": "Clippy's settings: the MSRV (1.99), and unwrap, expect, panic and indexing/slicing allowed in tests.",
       "tags": [
-        "config"
+        "configuration",
+        "rust",
+        "clippy",
+        "linting"
       ],
-      "complexity": "simple",
-      "filePath": "clippy.toml"
+      "complexity": "simple"
     },
     {
-      "id": "file:deny.toml",
+      "id": "config:deny.toml",
       "type": "config",
       "name": "deny.toml",
-      "summary": "Cargo deny",
+      "filePath": "deny.toml",
+      "summary": "cargo-deny's configuration: CI fails on any dependency whose licence is not on the GPL-3.0-compatible allow-list, on known security advisories (yanked crates denied), and on crates from unknown registries or git sources — only crates.io and OxiGuitar's repository, by tag, are allowed. The graph covers the six shipped targets with all features.",
       "tags": [
-        "config"
+        "configuration",
+        "security",
+        "licences",
+        "cargo"
       ],
-      "complexity": "simple",
-      "filePath": "deny.toml"
+      "complexity": "moderate"
     },
     {
-      "id": "file:rustfmt.toml",
+      "id": "config:manifest-x86-64-v3.json",
+      "type": "config",
+      "name": "manifest-x86-64-v3.json",
+      "filePath": "manifest-x86-64-v3.json",
+      "summary": "The second manifest, for the x86-64-v3 build (nam-x86-64-v3.oxp): the same plugin (v0.11.0, the tools, views and windows of manifest.json) with conditions naming Linux and Windows on x86_64 processors with the twelve features of the x86-64-v3 level (SSE up to AVX2, FMA and the rest), so OxiGuitar picks that file where the processor has them. It differs from manifest.json only in those conditions.",
+      "tags": [
+        "configuration",
+        "manifest",
+        "plugin-interface",
+        "x86-64-v3"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:manifest.json",
+      "type": "config",
+      "name": "manifest.json",
+      "filePath": "manifest.json",
+      "summary": "The plugin manifest (interface 3.2) for oxiguitar.nam v0.11.0: one effect (nam, fretted and fretless tracks, order 200, following the score), three tools — the hidden amp and amp-change and amps for automation (amp sets a track's amp, amp-change puts an amp change on a beat, amps lists what can be picked and each track's amp and its changes, as JSON) plus the palette's change tool (the NAM button, opening the Amp Change window) and NAM Settings… — the views: the Track tab's Amp Model (NamSection) and the three windows (NamSettings, NamAsk, NamChange), all drawn by ui/nam.slint (draws, score events), the MIDI plugin (oxiguitar.midi >= 0.1.0) as a need, and the nam folder where models and responses live.",
+      "tags": [
+        "configuration",
+        "manifest",
+        "plugin-interface"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:rustfmt.toml",
       "type": "config",
       "name": "rustfmt.toml",
-      "summary": "Rustfmt config",
+      "filePath": "rustfmt.toml",
+      "summary": "rustfmt's settings: edition 2024, max width 100, field-init shorthand.",
       "tags": [
-        "config"
+        "configuration",
+        "rust",
+        "formatting"
       ],
-      "complexity": "simple",
-      "filePath": "rustfmt.toml"
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "type": "document",
+      "name": "CHANGELOG.md",
+      "filePath": "CHANGELOG.md",
+      "summary": "The project's changelog in Keep a Changelog and Semantic Versioning format: every release from 0.1.0 to 0.11.0 (the manifest naming the manual), including the amp changes mid-song and the preferred models per kind of guitar (0.11.0), the automation tools (0.10.0), the plugin interface migrations and security fixes.",
+      "tags": [
+        "documentation",
+        "changelog",
+        "releases"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CLAUDE.md",
+      "type": "document",
+      "name": "CLAUDE.md",
+      "filePath": "CLAUDE.md",
+      "summary": "The standing rules for working on this repository with Claude: START-HERE.md in the OxiGuitar project on claude.ai is the source of truth for decisions; libraries exactly as published (no forks, no patches, no vendored copies), never commit the corpus, no telemetry, no uploads or downloads by the app, no emojis, no commit trailers, stack PRs, open them with the REST API, and send test-build links for each.",
+      "tags": [
+        "documentation",
+        "agents",
+        "contributing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "type": "document",
+      "name": "CONTRIBUTING.md",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "How to contribute: work lands on develop (branched from it, pull requests against it, squash-merged), main holds released work and only the maintainer merges and tags; CI must be green (ci-success sums up every job); every feature comes with its tests and a row on the manual's Features page, and scripts/test-all.py must pass before opening the pull request.",
+      "tags": [
+        "documentation",
+        "contributing",
+        "workflow"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "The repository's readme: what the plugin does (Neural Amp Modeler amp models and cabinet impulse responses on guitar and bass tracks, set in the Track tab's Amp Model section), that models (.nam) and responses (.wav) are files you put in the nam folder with four cabinets built in, that the amp can change in the middle of a song (the palette's NAM button) and that a model can be preferred for each kind of guitar and bass (NAM Settings…), that it needs the MIDI plugin, which engines play the models, and how to build and install it.",
+      "tags": [
+        "documentation",
+        "readme"
+      ],
+      "complexity": "simple"
     },
     {
       "id": "file:build-oxp.sh",
-      "type": "script",
+      "type": "file",
       "name": "build-oxp.sh",
-      "summary": "Build script",
+      "filePath": "build-oxp.sh",
+      "summary": "Builds and packs the plugin files: the ordinary nam.oxp and, with RUSTFLAGS target-cpu=x86-64-v3 and the x86-64-v3 feature, nam-x86-64-v3.oxp for Linux and Windows on processors with AVX2 and FMA — each packed with its manifest, the UI and assets, as the release's files are made (release.yml's plugin-release.yml runs this on each system).",
       "tags": [
-        "script"
+        "build",
+        "packaging",
+        "shell"
       ],
-      "complexity": "simple",
-      "filePath": "build-oxp.sh"
+      "complexity": "moderate"
     },
     {
-      "id": "file:CLAUDE.md",
-      "type": "document",
-      "name": "CLAUDE",
-      "summary": "Dev guidelines",
-      "tags": [
-        "docs"
+      "id": "function:build-oxp.sh:pack",
+      "type": "function",
+      "name": "pack",
+      "filePath": "build-oxp.sh",
+      "lineRange": [
+        44,
+        58
       ],
-      "complexity": "simple",
-      "filePath": "CLAUDE.md"
+      "summary": "Packs a built library into a plugin file: stages the manifest, the library, the ui and assets folders in a temporary directory, and tars them (ustar format, no AppleDouble files) into the .oxp.",
+      "tags": [
+        "build",
+        "packaging"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's first page, \"NAM plugin\": what the plugin does (a real amplifier behind guitar and bass tracks — a clean guitar run through a .nam capture, then a cabinet impulse response), modelling versus profiling, what a NAM profile is (Steven Atkinson's open format, A1 and A2 generations), the same files the pros' pedals load (Darkglass, Axe-Fx III, HeadRush, Zoom, Dimehead, Fender and others), what a cab IR is and why there are two choices (model and cabinet), with a summary table of terms.",
+      "tags": [
+        "documentation",
+        "manual",
+        "mdbook",
+        "overview"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/SUMMARY.md",
+      "type": "document",
+      "name": "SUMMARY.md",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "The manual's table of contents: the NAM plugin page and the seven chapter pages (how to use it, architecture and strategy, requirements and assumptions, installing, features and their tests, testing, credits).",
+      "tags": [
+        "documentation",
+        "manual",
+        "mdbook"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/credits.md",
+      "type": "document",
+      "name": "credits.md",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "\"Credits\": the code used (OxiGuitar's plugin SDK, NeuralAmpModeler-rs, nam-rs, RustFFT, Rust — each with its licence), that both engines follow Steven Atkinson's Neural Amp Modeler and NeuralAmpModelerCore and are checked against them; the sounds and data (the four built-in cabinets from the BestPlugins Mega Pack 2 by David Fau Casquel as Guitarix ships them, GPL-2.0-or-later; the two test models from NeuralAmpModelerCore, MIT, never shipped); the tools (mdBook, cargo-deny); and thanks to TONE3000, Guitarix and the users.",
+      "tags": [
+        "documentation",
+        "manual",
+        "mdbook",
+        "credits",
+        "licences"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/features.md",
+      "type": "document",
+      "name": "features.md",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "\"Features and their tests\": one row per feature with the cargo test names that check it — amp models on a track, the two builds (x86-64-v3), models at their own rate (48 kHz), cabinets (built-in and user .wav), Input and Output, the nam folder, the folder-lacks advice, the Amp Model section, settings saved with the track, the preferred amp models per kind of guitar, the amp changes mid-song, the amp, amp-change and amps automation tools, and the working plugin file. scripts/test-all.py fails when a feature names no test or names one that doesn't exist.",
+      "tags": [
+        "documentation",
+        "manual",
+        "mdbook",
+        "features",
+        "testing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/how-it-works.md",
+      "type": "document",
+      "name": "how-it-works.md",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "\"Architecture and strategy\": the per-track chain (input gain, the .nam model per sample, the cabinet by FFT convolution through rustfft, output gain), effect order on the Track tab and settings saved in the .oxg — the models preferred for each kind of guitar are yours, kept in OxiGuitar's settings.json, not the song's, and amp changes live in the .oxg file beside it; the two engines (NeuralAmpModeler-rs, about ten times faster, on aarch64 and x86-64-v3; nam-rs elsewhere) and their cost per core; models at 48 kHz with the device rate converted and the latency made up; the four built-in cabinets; the current limitations; what is left out on purpose (no downloads, no training, no bundled models, no modelling amp, no engine forks) and where help is welcome.",
+      "tags": [
+        "documentation",
+        "manual",
+        "mdbook",
+        "architecture"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/install.md",
+      "type": "document",
+      "name": "install.md",
+      "filePath": "docs/manual/src/install.md",
+      "summary": "\"Installing\": the release files (a zip per system, .deb, .rpm, Flatpak, a per-user Windows installer, a macOS .pkg, SHA256SUMS), copying nam.oxp into the plugins folder on each system, clearing macOS's quarantine mark, the signed apt and dnf repositories on GitHub Pages (package oxiguitar-nam), and the Flatpak extension for OxiGuitar's sandbox.",
+      "tags": [
+        "documentation",
+        "manual",
+        "mdbook",
+        "installation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/requirements.md",
+      "type": "document",
+      "name": "requirements.md",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "\"Requirements and assumptions\": OxiGuitar 0.25 or later (plugin interface 3.0), the MIDI plugin installed, Windows, macOS or Linux, and a computer with room to spare (lighter models for stuttering); the assumptions — you bring your own models and check their licences, the track feeds the amp a clean sound (the plugin can't see the Sound section), settings are saved per track in the .oxg and a missing model plays without it.",
+      "tags": [
+        "documentation",
+        "manual",
+        "mdbook",
+        "requirements"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/testing.md",
+      "type": "document",
+      "name": "testing.md",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "\"Testing\": every test runs with one command, python3 scripts/test-all.py, on your own machine; what it needs (rustup, git, Python 3.8+, the Linux build libraries); what it runs (cargo test over the workspace, the plugin against the newest OxiGuitar release through a shared cache, the Features page check); it tests only the system it runs on; the results in target/test-all/<date>-<time>/ (summary.md, test-all.log) and the exit codes 0, 1 and 2; what to do when something fails; the options; and that a new feature comes with its tests and a Features row.",
+      "tags": [
+        "documentation",
+        "manual",
+        "mdbook",
+        "testing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/use-cases.md",
+      "type": "document",
+      "name": "use-cases.md",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "\"How to use it\": where the nam folder lives on each system (including the Flatpak), getting .nam models (TONE3000) and .wav cabinets, turning the amp on for a track in the Track tab's Amp Model section, the cabinet choices (from the model, none, built-in or your own), feeding it a clean guitar, the Input (-24 to +24 dB) and Output levels, different amps on different tracks, changing the amp in the middle of a song (the palette's NAM button puts a change on a beat, drawn as a small bold NAM above it), picking an amp for each kind of guitar (NAM Settings…, kept in OxiGuitar's settings.json and offered when a score opens), the hidden amp, amp-change and amps automation tools other plugins and the AI assistant use, and moving effect sections up or down.",
+      "tags": [
+        "documentation",
+        "manual",
+        "mdbook",
+        "usage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:scripts/test-all.py:Cargo",
+      "type": "class",
+      "name": "Cargo",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        312,
+        469
+      ],
+      "summary": "Drives cargo for the Rust half of the run: builds every test binary with cargo test --no-run (learning which package and target each one is from the JSON compiler-artifact messages), lists the tests that would run and the ignored ones, then runs them with --no-fail-fast, parsing results, failure output and crashes as they stream.",
+      "tags": [
+        "cargo",
+        "testing",
+        "rust"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:scripts/test-all.py:Out",
+      "type": "class",
+      "name": "Out",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        69,
+        136
+      ],
+      "summary": "The terminal and the log file: every line goes to both, with colour and a redrawn progress bar on a real terminal (or a line every 30 s otherwise), a lock so streamed output from threads stays intact, and ANSI sequences turned on for Windows consoles.",
+      "tags": [
+        "output",
+        "logging",
+        "progress-bar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/automation.rs:Amp",
+      "type": "class",
+      "name": "Amp",
+      "filePath": "src/automation.rs",
+      "lineRange": [
+        36,
+        38
+      ],
+      "summary": "The tool `amp`: sets what the Track tab's Amp Model section sets, on any guitar or bass track — on or off, the model, the cabinet, the levels; one change the user can undo per track (Host::set_track_settings_of).",
+      "tags": [
+        "type-definition",
+        "automation",
+        "tool"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/automation.rs:AmpChange",
+      "type": "class",
+      "name": "AmpChange",
+      "filePath": "src/automation.rs",
+      "lineRange": [
+        48,
+        50
+      ],
+      "summary": "The tool `amp-change`: puts an amp change on the first beat `where` names on each guitar or bass track, changes one already there, or takes it off (remove) — as the palette's Amp Change does, one step the user can undo for the whole run.",
+      "tags": [
+        "type-definition",
+        "automation",
+        "tool"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/automation.rs:Amps",
+      "type": "class",
+      "name": "Amps",
+      "filePath": "src/automation.rs",
+      "lineRange": [
+        42,
+        44
+      ],
+      "summary": "The tool `amps`: says what can be picked — the models and cabinet responses in the nam folder, the built-in cabinets — and what each track has, its amp changes included, as JSON.",
+      "tags": [
+        "type-definition",
+        "automation",
+        "tool"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/changes.rs:Changes",
+      "type": "class",
+      "name": "Changes",
+      "filePath": "src/changes.rs",
+      "lineRange": [
+        170,
+        173
+      ],
+      "summary": "The amp change's side in the plugin: the palette's change tool (opens the window on the caret's beat), the change window (its controls are the Amp Model section's; OK writes the change on the beat, the red X takes it off, one step for Undo) and the drawing (a small bold \"NAM\" above every changed beat, a click opens its window). The window's draft starts from the change already there or from what the track plays.",
+      "tags": [
+        "type-definition",
+        "amp-change",
+        "tool",
+        "window"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/convolve.rs:Convolver",
+      "type": "class",
+      "name": "Convolver",
+      "filePath": "src/convolve.rs",
+      "lineRange": [
+        23,
+        49
+      ],
+      "summary": "One impulse response, ready to run: the first 64-frame block of taps applied directly, the rest by uniformly partitioned overlap-save convolution in the frequency domain (rustfft does the transforms), with every buffer allocated once — nothing is allocated on the audio thread — and each block's output ready before the block starts, so the convolution has no latency.",
+      "tags": [
+        "type-definition",
+        "dsp",
+        "convolution"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:src/dialogs.rs:Offer",
+      "type": "class",
+      "name": "Offer",
+      "filePath": "src/dialogs.rs",
+      "lineRange": [
+        35,
+        39
+      ],
+      "summary": "A track the question offers to set: its index, its name, and the preferred model it would get.",
+      "tags": [
+        "type-definition",
+        "dialogs",
+        "preferred-models"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/dialogs.rs:Windows",
+      "type": "class",
+      "name": "Windows",
+      "filePath": "src/dialogs.rs",
+      "lineRange": [
+        58,
+        62
+      ],
+      "summary": "The windows' side in the plugin: the NAM Settings draft (the model each instrument's list picks) and the open question (its offers and \"Don't ask again\"), each kept in a mutex while its window is open; score_opened asks about a score's unset tracks when asking is on.",
+      "tags": [
+        "type-definition",
+        "ui",
+        "settings-window"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/engine.rs:Cabinet",
+      "type": "class",
+      "name": "Cabinet",
+      "filePath": "src/engine.rs",
+      "lineRange": [
+        202,
+        210
+      ],
+      "summary": "A cabinet's response, ready to play, at the track's rate and level already: our Convolver where nam-rs builds (no latency), or NeuralAmpModeler-rs's CabSimAdapter since 2.0 — pieces of any size, each frame handed back exactly one partition (64 frames, 1.3 ms at 48 kHz) later, which latency() reports so the player lines the track up.",
+      "tags": [
+        "type-definition",
+        "engine",
+        "cabinet"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/engine.rs:Facts",
+      "type": "class",
+      "name": "Facts",
+      "filePath": "src/engine.rs",
+      "lineRange": [
+        37,
+        45
+      ],
+      "summary": "What the plugin takes from a model file besides the model itself: whether the capture holds a cabinet already (includes_cab), how loud the model plays in dBFS where the file says, and the rate it was captured at (48 kHz where the file doesn't say).",
+      "tags": [
+        "type-definition",
+        "engine",
+        "metadata"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/engine.rs:File",
+      "type": "class",
+      "name": "File",
+      "filePath": "src/engine.rs",
+      "lineRange": [
+        49,
+        59
+      ],
+      "summary": "A model file, read once and kept while it is unchanged, so tracks and later preparations share it: nam-rs holds the NamModel, NeuralAmpModeler-rs the file's bytes and the label its messages give. Each track builds its own model from it; the facts come from a first build, so a file that can't play is refused here, once.",
+      "tags": [
+        "type-definition",
+        "engine",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/engine.rs:Model",
+      "type": "class",
+      "name": "Model",
+      "filePath": "src/engine.rs",
+      "lineRange": [
+        146,
+        155
+      ],
+      "summary": "A model ready to play, warmed up (a fresh model's first sound is a transient against silence: spent now, not on the first note). nam-rs's Model, or NeuralAmpModeler-rs's StaticModel with a copied input buffer (it reads one buffer and writes another), given at most 4096 frames at once.",
+      "tags": [
+        "type-definition",
+        "engine",
+        "neural-network"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/files.rs:Found",
+      "type": "class",
+      "name": "Found",
+      "filePath": "src/files.rs",
+      "lineRange": [
+        17,
+        22
+      ],
+      "summary": "What the nam folder holds: the models' and the impulse responses' paths inside the folder, sorted case-insensitively, with / between folders so a score's settings work on another computer with the same files.",
+      "tags": [
+        "type-definition",
+        "files",
+        "discovery"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/lib.rs:Amp",
+      "type": "class",
+      "name": "Amp",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        490,
+        499
+      ],
+      "summary": "A track through its amp model and cabinet: the model (with its rate conversion when the device runs at another rate), the cabinet, the input and output glides, the model's own level brought to −18 dBFS under the output, and the track's sound in mono, as long as the longest piece. NAM off, the sound passes untouched through Through.",
+      "tags": [
+        "type-definition",
+        "audio",
+        "processor"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:src/lib.rs:NamPlugin",
+      "type": "class",
+      "name": "NamPlugin",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        112,
+        121
+      ],
+      "summary": "The plugin: the host, the Track tab's section, the amp change's window, the NAM Settings and question windows, the three automation tools (amp, amp-change, amps) and the palette's change tool, and the model files read once and kept while they are unchanged (Loaded), so tracks and later preparations share them.",
+      "tags": [
+        "type-definition",
+        "plugin",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/preferred.rs:Preferences",
+      "type": "class",
+      "name": "Preferences",
+      "filePath": "src/preferred.rs",
+      "lineRange": [
+        54,
+        58
+      ],
+      "summary": "The preferred models and whether to ask: the model's path in the nam folder by General MIDI program (24 to 39), and the ask flag (on by default). Kept in OxiGuitar's settings.json, not the song's; what is of the wrong type or names no guitar or bass is left out on reading.",
+      "tags": [
+        "type-definition",
+        "settings",
+        "preferred-models"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/resample.rs:Converted",
+      "type": "class",
+      "name": "Converted",
+      "filePath": "src/resample.rs",
+      "lineRange": [
+        175,
+        187
+      ],
+      "summary": "A piece of sound run through something that works at another rate (a NAM model): converted there, run, converted back, then held in a queue of a fixed length, so each piece comes back whole and a known number of frames late. Nothing is allocated after Converted::new.",
+      "tags": [
+        "type-definition",
+        "dsp",
+        "latency"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/resample.rs:Kernel",
+      "type": "class",
+      "name": "Kernel",
+      "filePath": "src/resample.rs",
+      "lineRange": [
+        24,
+        26
+      ],
+      "summary": "The kernel for one rate ratio, as a table: row p holds the 32 taps for an output p/256 of a sample after an input sample — a windowed sinc (Kaiser, β 8), cut at 95 % of the lower rate's Nyquist, read with linear interpolation between the 256 phases.",
+      "tags": [
+        "type-definition",
+        "dsp",
+        "resampling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/resample.rs:Stream",
+      "type": "class",
+      "name": "Stream",
+      "filePath": "src/resample.rs",
+      "lineRange": [
+        118,
+        126
+      ],
+      "summary": "A stream converted from one rate to another, a piece at a time, on the audio thread: the inputs still needed, oldest first, and the time of the next output — nothing is allocated after Stream::new.",
+      "tags": [
+        "type-definition",
+        "dsp",
+        "streaming"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/section.rs:Section",
+      "type": "class",
+      "name": "Section",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        23,
+        26
+      ],
+      "summary": "The section's side in the plugin: the track's settings as the Track tab holds them (a mutex'd map), with the host — it sets ui/nam.slint's properties and changes the track's settings; a track keeping none shows its instrument's preferred model.",
+      "tags": [
+        "type-definition",
+        "ui",
+        "track-tab"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/dependabot.yml",
+      "type": "config",
+      "name": "dependabot.yml",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Dependabot: weekly version-update pull requests into develop for the Rust crates and the workflows' actions, five open at a time; the oxiguitar-* crates are ignored (they come from a git tag of OxiGuitar's repository, moved by hand with each release).",
+      "tags": [
+        "configuration",
+        "dependabot",
+        "dependencies"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:docs/manual/book.toml",
+      "type": "config",
+      "name": "book.toml",
+      "filePath": "docs/manual/book.toml",
+      "summary": "mdBook's configuration for the manual: the title \"NAM plugin manual\", the src folder, the HTML output (light theme with a navy dark preference, search on, no section labels, the repository and edit URLs) — built locally with mdbook build docs/manual and published by docs.yml.",
+      "tags": [
+        "configuration",
+        "mdbook",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.github/pull_request_template.md",
+      "type": "document",
+      "name": "pull_request_template.md",
+      "filePath": ".github/pull_request_template.md",
+      "summary": "The pull request template: what changed (one or two sentences, linking the issue or roadmap item), how to try it (commands or steps for a tester), and the checklist — tests added or updated, docs, CHANGELOG.md and ROADMAP.md updated, CREDITS.md updated for anything ported, no test-corpus files and no network use outside user-started downloads.",
+      "tags": [
+        "documentation",
+        "pull-request",
+        "template"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:fixtures/nam/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "fixtures/nam/README.md",
+      "summary": "What the two test models are: wavenet.nam, a small WaveNet capture of a bass preamp (\"Test Model\"), and lstm.nam, a small LSTM (\"Test LSTM\") — both from NeuralAmpModelerCore's example_models (commit 0b3d3c97), MIT licence, by Steven Atkinson. The plugin's tests and the contract suite run them; they are test material, never shipped.",
+      "tags": [
+        "documentation",
+        "fixtures",
+        "licences"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:irs/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "irs/README.md",
+      "summary": "Where the four built-in cabinets come from: impulse responses of the BestPlugins Mega Pack 2 by David Fau Casquel (2013), as Guitarix ships them, under the GPL version 2 or later (LICENSE beside the file); only the file names changed (lowercase, no spaces). Each is mono, 24-bit, 44.1 kHz, 75 to 125 ms long; the plugin builds them into nam.oxp and converts them to the playback rate. The names are the amplifiers they were made to sound like; the makers have nothing to do with them.",
+      "tags": [
+        "documentation",
+        "assets",
+        "licences",
+        "impulse-responses"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:build.rs",
+      "type": "file",
+      "name": "build.rs",
+      "filePath": "build.rs",
+      "summary": "The crate's build script: picks the engine and tells src/engine.rs which to compile. On aarch64 (Linux, macOS, Windows) it always sets the fast cfg, for NeuralAmpModeler-rs; on x86_64 Linux and Windows only with the x86-64-v3 feature, checking the eight processor features the level needs (avx, avx2, bmi1, bmi2, f16c, fma, lzcnt, movbe) and setting x86_64_v3; everywhere else it leaves nam-rs.",
+      "tags": [
+        "build",
+        "rust",
+        "cfg",
+        "engine"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:fixtures/nam/lstm.nam",
+      "type": "file",
+      "name": "lstm.nam",
+      "filePath": "fixtures/nam/lstm.nam",
+      "summary": "A small LSTM model (\"Test LSTM\"), the second test model from NeuralAmpModelerCore's example_models (MIT, Steven Atkinson). The tests and the contract suite run it; it is test material and is never shipped in the plugin file.",
+      "tags": [
+        "fixtures",
+        "nam-model",
+        "test-data"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:fixtures/nam/wavenet.nam",
+      "type": "file",
+      "name": "wavenet.nam",
+      "filePath": "fixtures/nam/wavenet.nam",
+      "summary": "A small WaveNet capture of a bass preamp (\"Test Model\"), one of the two test models from NeuralAmpModelerCore's example_models (MIT, Steven Atkinson). The tests and the contract suite run it; it is test material and is never shipped in the plugin file.",
+      "tags": [
+        "fixtures",
+        "nam-model",
+        "test-data"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:irs/engl-retro-tube.wav",
+      "type": "file",
+      "name": "engl-retro-tube.wav",
+      "filePath": "irs/engl-retro-tube.wav",
+      "summary": "Built-in cabinet impulse response named after the ENGL Retro Tube: mono, 24-bit, 44.1 kHz, 75 to 125 ms, from the BestPlugins Mega Pack 2 by David Fau Casquel as Guitarix ships it (GPL-2.0-or-later). Built into nam.oxp and converted to the playback rate when a track is prepared.",
+      "tags": [
+        "assets",
+        "impulse-response",
+        "cabinet"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:irs/evh-5150-iii.wav",
+      "type": "file",
+      "name": "evh-5150-iii.wav",
+      "filePath": "irs/evh-5150-iii.wav",
+      "summary": "Built-in cabinet impulse response named after the EVH 5150 III: mono, 24-bit, 44.1 kHz, 75 to 125 ms, from the BestPlugins Mega Pack 2 by David Fau Casquel as Guitarix ships it (GPL-2.0-or-later). Built into nam.oxp and converted to the playback rate when a track is prepared.",
+      "tags": [
+        "assets",
+        "impulse-response",
+        "cabinet"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:irs/marshall-jmp-2203-mod.wav",
+      "type": "file",
+      "name": "marshall-jmp-2203-mod.wav",
+      "filePath": "irs/marshall-jmp-2203-mod.wav",
+      "summary": "Built-in cabinet impulse response named after a modified Marshall JMP 2203 (Jose Arredondo mod): mono, 24-bit, 44.1 kHz, 75 to 125 ms, from the BestPlugins Mega Pack 2 by David Fau Casquel as Guitarix ships it (GPL-2.0-or-later). Built into nam.oxp and converted to the playback rate when a track is prepared.",
+      "tags": [
+        "assets",
+        "impulse-response",
+        "cabinet"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:irs/mesa-boogie-mark-v.wav",
+      "type": "file",
+      "name": "mesa-boogie-mark-v.wav",
+      "filePath": "irs/mesa-boogie-mark-v.wav",
+      "summary": "Built-in cabinet impulse response named after the Mesa/Boogie Mark V: mono, 24-bit, 44.1 kHz, 75 to 125 ms, from the BestPlugins Mega Pack 2 by David Fau Casquel as Guitarix ships it (GPL-2.0-or-later). Built into nam.oxp and converted to the playback rate when a track is prepared.",
+      "tags": [
+        "assets",
+        "impulse-response",
+        "cabinet"
+      ],
+      "complexity": "simple"
     },
     {
       "id": "file:scripts/apt-install.sh",
-      "type": "script",
+      "type": "file",
       "name": "apt-install.sh",
-      "summary": "System deps installer",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Installs packages on a GitHub Actions Ubuntu runner without letting a bad mirror fail the job: apt is never stopped for being slow, only for being stuck — its download folders are watched and it is stopped and retried when they stop growing, each retry moves the used mirror to the back of the list, and what a try downloaded stays in apt's cache. The same file in every OxiGuitar repository.",
       "tags": [
-        "script"
+        "ci",
+        "shell",
+        "apt",
+        "infrastructure"
       ],
-      "complexity": "simple",
-      "filePath": "scripts/apt-install.sh"
+      "complexity": "moderate"
     },
     {
-      "id": "file:docs/manual/src/SUMMARY.md",
-      "type": "document",
-      "name": "SUMMARY.md",
-      "summary": "Table of contents",
+      "id": "file:scripts/midi.sh",
+      "type": "file",
+      "name": "midi.sh",
+      "filePath": "scripts/midi.sh",
+      "summary": "Prepares the MIDI plugin the tests and CI need: with no argument it downloads the newest oxiguitar-midi release zip, checks it against its SHA256SUMS, and packs it as a plugin file; with a tag or branch argument it builds oxiguitar-midi from that source. Either way it puts the result at target/midi/midi.oxp and prints its path as OXIGUITAR_MIDI_OXP. Needs curl and python3 (and Rust for the build argument); ci.yml's test job runs it with MIDI_REF v0.6.0, and tests/suite.json's setup runs it the same way.",
       "tags": [
-        "docs"
+        "scripts",
+        "midi",
+        "test-setup",
+        "shell"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/SUMMARY.md"
-    },
-    {
-      "id": "file:docs/manual/src/README.md",
-      "type": "document",
-      "name": "README",
-      "summary": "Manual intro",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/README.md"
-    },
-    {
-      "id": "file:docs/manual/src/features.md",
-      "type": "document",
-      "name": "Features",
-      "summary": "Feature list",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/features.md"
-    },
-    {
-      "id": "file:docs/manual/src/install.md",
-      "type": "document",
-      "name": "Installation",
-      "summary": "Install guide",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/install.md"
-    },
-    {
-      "id": "file:docs/manual/src/usage.md",
-      "type": "document",
-      "name": "Usage",
-      "summary": "Usage guide",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/usage.md"
-    },
-    {
-      "id": "file:docs/manual/src/architecture.md",
-      "type": "document",
-      "name": "Architecture",
-      "summary": "NAM architecture",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "moderate",
-      "filePath": "docs/manual/src/architecture.md"
-    },
-    {
-      "id": "file:docs/manual/src/testing.md",
-      "type": "document",
-      "name": "Testing",
-      "summary": "Testing guide",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/testing.md"
-    },
-    {
-      "id": "file:docs/manual/src/credits.md",
-      "type": "document",
-      "name": "Credits",
-      "summary": "Acknowledgments",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/credits.md"
-    },
-    {
-      "id": "file:docs/manual/src/contributing.md",
-      "type": "document",
-      "name": "Contributing",
-      "summary": "Dev guidelines",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/contributing.md"
-    },
-    {
-      "id": "file:scripts/check-dco.sh",
-      "type": "script",
-      "name": "check-dco.sh",
-      "summary": "DCO sign-off checker",
-      "tags": [
-        "script"
-      ],
-      "complexity": "simple",
-      "filePath": "scripts/check-dco.sh"
+      "complexity": "moderate"
     },
     {
       "id": "file:scripts/test-all.py",
-      "type": "script",
+      "type": "file",
       "name": "test-all.py",
-      "summary": "Test runner",
+      "filePath": "scripts/test-all.py",
+      "summary": "Runs every test of the repository with one command, on your own corpus: cargo test over the whole workspace with a progress bar, the plugin against the newest release of OxiGuitar (fetched into a shared cache, built, checked with oxiguitar-plugin-test, and corpus files converted through oxiguitar-cli), the extra stages tests/suite.json names, and a check that every feature on the manual's Features page has a test. Writes summary.md, test-all.log and corpus-*.json to target/test-all/<time>/; exit 0 passed, 1 failed, 2 could not start. The same file in every OxiGuitar repository.",
       "tags": [
-        "script"
-      ],
-      "complexity": "simple",
-      "filePath": "scripts/test-all.py"
-    },
-    {
-      "id": "file:scripts/download-soundfonts.sh",
-      "type": "script",
-      "name": "download-soundfonts.sh",
-      "summary": "Downloads NAM model files",
-      "tags": [
-        "script"
-      ],
-      "complexity": "simple",
-      "filePath": "scripts/download-soundfonts.sh"
-    },
-    {
-      "id": "file:src/lib.rs",
-      "type": "file",
-      "name": "lib.rs",
-      "summary": "Plugin entry: NAM neural amp modeller profiler",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "moderate",
-      "filePath": "src/lib.rs"
-    },
-    {
-      "id": "function:src/lib.rs:plugin_init",
-      "type": "function",
-      "name": "plugin_init",
-      "summary": "Creates NAM plugin instance",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "simple",
-      "filePath": "src/lib.rs"
-    },
-    {
-      "id": "file:src/engine.rs",
-      "type": "file",
-      "name": "engine.rs",
-      "summary": "NAM engine: model loading, inference, audio processing",
-      "tags": [
-        "rust",
-        "audio"
+        "testing",
+        "python",
+        "ci",
+        "corpus"
       ],
       "complexity": "complex",
-      "filePath": "src/engine.rs"
+      "languageNotes": "Python 3.8+, standard library only; long-running commands are streamed line by line into the log while a progress bar redraws on the terminal."
+    },
+    {
+      "id": "file:src/automation.rs",
+      "type": "file",
+      "name": "automation.rs",
+      "filePath": "src/automation.rs",
+      "summary": "The three hidden automation tools other plugins and the command line run with options, in no menu (oxiguitar-ai#26); nothing runs unless asked. `amp` sets what the Track tab's Amp Model section sets, on any guitar or bass track: on or off, the model, the cabinet, the levels — one change the user can undo per track. `amp-change` puts an amp change (#44) on the first beat `where` names on each guitar or bass track, changes one already there, or takes it off — as the palette's Amp Change does, one step the user can undo for the whole run. `amps` says what can be picked (the models and cabinet responses in the nam folder, the built-in cabinets) and what each track has, its changes included, as JSON. Tracks are named as the core's tools name them: by number from 1, by name (letter case aside), or \"all\"; absent, the caret's. A model or cabinet is named by its path in the nam folder, its file name, or a part only it has.",
+      "tags": [
+        "rust",
+        "automation",
+        "tools",
+        "ai"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/changes.rs",
+      "type": "file",
+      "name": "changes.rs",
+      "filePath": "src/changes.rs",
+      "summary": "Amp changes mid-song (#44): a change is a track's NAM settings kept on one beat of the score, as a Track JSON under the plugin's id in the beat's plugins — saved in the song's .oxg file beside it, one step for Undo. The Changes side: the palette's change tool (the NAM button) opens the change window on the caret's beat, starting from the change already there or from what the track plays (its own settings, or its instrument's preferred model); OK writes the change on the beat (the red X takes it off), Cancel forgets it — the window's controls are the Amp Model section's, applied by section::change. The drawing side: a small bold \"NAM\" in block letters above every changed beat, and a click on it opens its window. beat_mut finds the beat a BeatPlace names; timed lists a track's changes among its played beats in time order; drawing builds the letters.",
+      "tags": [
+        "rust",
+        "automation",
+        "amp-change",
+        "ui"
+      ],
+      "complexity": "moderate"
     },
     {
       "id": "file:src/convolve.rs",
       "type": "file",
       "name": "convolve.rs",
-      "summary": "Impulse response convolution: applies IR to audio signal",
+      "filePath": "src/convolve.rs",
+      "summary": "A cabinet impulse response applied with no latency: the first 64-frame block of taps directly, the rest by uniformly partitioned convolution in the frequency domain (overlap-save, a frequency-domain delay line), whose output for each block is ready before the block starts. rustfft (MIT OR Apache-2.0) does the transforms, with scratch space allocated once, so nothing is allocated on the audio thread. normalise scales a response's taps to unit energy — white noise keeps its level through them, so every response sounds about as loud — and keeps at most one second at the rate.",
       "tags": [
         "rust",
-        "audio"
+        "dsp",
+        "convolution",
+        "fft",
+        "cabinet"
       ],
-      "complexity": "complex",
-      "filePath": "src/convolve.rs"
+      "complexity": "complex"
     },
     {
-      "id": "file:src/resample.rs",
+      "id": "file:src/dialogs.rs",
       "type": "file",
-      "name": "resample.rs",
-      "summary": "Audio resampling: sample rate conversion for NAM models",
+      "name": "dialogs.rs",
+      "filePath": "src/dialogs.rs",
+      "summary": "The plugin's two windows: NAM Settings… picks a model, or (none), for each General MIDI guitar and bass a track can be — OK keeps the draft in OxiGuitar's settings.json under the plugin's id, Cancel forgets it — and the question asked when a score opens: the tracks NAM plays that keep no amp settings of their own and have a preferred model in the nam folder; Set writes each one's preferred model into its track (the user's own choice since the question opened wins), Leave writes nothing, and \"Don't ask again\" turns the question off however the window closes. The draft and the question are kept while the windows are open; every view's callbacks are routed here.",
       "tags": [
         "rust",
-        "audio"
+        "ui",
+        "settings-window",
+        "dialogs"
       ],
-      "complexity": "moderate",
-      "filePath": "src/resample.rs"
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/engine.rs",
+      "type": "file",
+      "name": "engine.rs",
+      "filePath": "src/engine.rs",
+      "summary": "What reads a model file and plays a track's amp model and cabinet, choosing the library by build: cfg(fast) — NeuralAmpModeler-rs 4.0 (aarch64 under Linux, macOS and Windows always; on x86_64 Linux and Windows the x86-64-v3 build) — about ten times faster, its model playing what nam-rs plays (both match NAM's reference and each other to under 1e-5) and its cabinet what our convolution plays, one partition (64 frames) later, which the effect reports so the player lines the track up; everywhere else nam-rs 0.5 for the model and convolve for the cabinet, with no latency. The facts every build takes from the file (whether it holds a cabinet, its loudness, its rate) are the same code, so every build sounds the same.",
+      "tags": [
+        "rust",
+        "engine",
+        "nam",
+        "neural-amp-modeler",
+        "tested"
+      ],
+      "complexity": "complex"
     },
     {
       "id": "file:src/files.rs",
       "type": "file",
       "name": "files.rs",
-      "summary": "NAM file I/O: load/save .nam model files, IR files",
+      "filePath": "src/files.rs",
+      "summary": "The nam folder (beside plugins and soundfonts): the amp models (.nam) and cabinet impulse responses (.wav) the user puts there, in folders inside it too, five levels deep — never written to. Tracks name a file by its path inside the folder, with / between folders, so a score's settings work on another computer with the same files; resolve refuses a name that would leave the folder (a score's settings are untrusted).",
       "tags": [
-        "rust"
+        "rust",
+        "files",
+        "nam-folder",
+        "discovery"
       ],
-      "complexity": "moderate",
-      "filePath": "src/files.rs"
+      "complexity": "moderate"
     },
     {
-      "id": "file:src/settings.rs",
+      "id": "file:src/lib.rs",
       "type": "file",
-      "name": "settings.rs",
-      "summary": "NAM settings: model selection, IR selection, mix, gain",
+      "name": "lib.rs",
+      "filePath": "src/lib.rs",
+      "summary": "The plugin's entry: the effect `nam`, which plays a guitar or bass track through an amp model (a .nam capture) and a cabinet impulse response after its instrument, and the Track tab's section `nam` where each track picks them. Declares the eleven modules (automation, changes, convolve, dialogs, engine, files, preferred, resample, section, settings, wav), the constants (the effect and section ids, the manual page, the two advice ids, the nam folder, the four built-in cabinets, the −18 dBFS level a model's sound is brought to), and NamPlugin — the host, the section, the amp change's window, the NAM Settings and question windows, the three automation tools and the palette's change tool, and the model files read once and kept while unchanged. The audio side: Through (amp off, sound passes), the Amp processor (mono mix, input glide, the model at its own rate through Converted, the cabinet, the output glide), the Switching processor that switches a track's amp on the beats its changes start (allocating nothing), and Update handling for the levels a running amp can follow. A track keeping no amp of its own plays through its instrument's preferred model.",
       "tags": [
-        "rust"
+        "rust",
+        "plugin",
+        "effect",
+        "entry-point",
+        "tested"
       ],
-      "complexity": "simple",
-      "filePath": "src/settings.rs"
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/preferred.rs",
+      "type": "file",
+      "name": "preferred.rs",
+      "filePath": "src/preferred.rs",
+      "summary": "The preferred amp models per kind of guitar and bass (#39): the model a track plays when it keeps no amp settings of its own, keyed by General MIDI's guitar and bass programs (24 to 39, from 0 — a twelve-string track is one of these), with whether to ask when a score opens. Kept in OxiGuitar's settings.json under the plugin's id, not the song's: from_settings reads them (wrong keys and non-instruments left out — settings.json can be edited by hand), write keeps the other keys; model and track answer only while the model's file is in the nam folder. effective is what a track plays with — its own settings, or the preferred one — and unset answers whether a track's settings text holds nothing.",
+      "tags": [
+        "rust",
+        "settings",
+        "preferred-models",
+        "general-midi"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/resample.rs",
+      "type": "file",
+      "name": "resample.rs",
+      "filePath": "src/resample.rs",
+      "summary": "Sample-rate conversion. A NAM model runs at the rate it was captured at (48 kHz, nearly always) and gives wrong sound at any other, so a track played at another rate goes to the model's rate and back (Converted: converted there, run, converted back, then held in a fixed-length queue, so each piece comes back whole and a known number of frames late); impulse responses are converted once, when a track is prepared (convert, off the audio thread). A windowed sinc — Kaiser, β 8, 32 taps — read from a table of 256 phases with linear interpolation between them, cut at 95 % of the lower rate's Nyquist; nothing is allocated after a stream or a Converted is made.",
+      "tags": [
+        "rust",
+        "dsp",
+        "resampling",
+        "sample-rate"
+      ],
+      "complexity": "complex"
     },
     {
       "id": "file:src/section.rs",
       "type": "file",
       "name": "section.rs",
-      "summary": "NAM section management: signal chain, bypass, A/B comparison",
+      "filePath": "src/section.rs",
+      "summary": "The Track tab's section \"Amp Model\", for guitars and basses: the amp on or off beside the model, the cabinet, and the levels before and after. No captions, hints or links (mateusrdp/oxiguitar#353) — where models go and where to get them are the footer's advice and the manual's. Drawn by ui/nam.slint; this side sets its properties (the model and cabinet lines, the picked ones, the levels) and changes the track's settings, one change Undo takes back; a model that isn't there any more stays shown. A track that keeps no settings of its own shows its instrument's preferred model (preferred.rs) instead.",
       "tags": [
-        "rust"
+        "rust",
+        "ui",
+        "track-tab",
+        "slint"
       ],
-      "complexity": "moderate",
-      "filePath": "src/section.rs"
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "function",
+      "name": "rotate_mirrors",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        95,
+        124
+      ],
+      "summary": "Moves the mirror with the best priority to the back of /etc/apt/apt-mirrors.txt and renumbers the list, so the next try fetches from a different mirror; mirrors without a priority count as last, as apt does.",
+      "tags": [
+        "apt",
+        "mirrors",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:watched_apt",
+      "type": "function",
+      "name": "watched_apt",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        66,
+        91
+      ],
+      "summary": "Runs apt-get in the background while watching the bytes in its download folders: returns apt's status when it finishes, or 124 after killing it when nothing has downloaded for STALL seconds (default 120).",
+      "tags": [
+        "apt",
+        "watchdog",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:build_plugin_files",
+      "type": "function",
+      "name": "build_plugin_files",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        773,
+        799
+      ],
+      "summary": "Builds this repository's plugins as .oxp files for this system (or the bare library for an older core that reads it), packing each with pack_plugin.",
+      "tags": [
+        "build",
+        "plugin",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:cache_dir",
+      "type": "function",
+      "name": "cache_dir",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        686,
+        697
+      ],
+      "summary": "Where fetched releases of the core are kept between runs, shared by every OxiGuitar repository on the machine (~/.cache/oxiguitar-test-all, the macOS and Windows cache folders, or OXIGUITAR_TEST_CACHE).",
+      "tags": [
+        "cache",
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "function",
+      "name": "cargo_with_progress",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        668,
+        683
+      ],
+      "summary": "Runs a cargo command with --message-format=json-render-diagnostics, counting compiler-artifact messages to drive a progress bar.",
+      "tags": [
+        "cargo",
+        "progress-bar",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:check_features",
+      "type": "function",
+      "name": "check_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        589,
+        619
+      ],
+      "summary": "Checks every feature on the Features page names at least one test and every test it names exists; tokens may be system-qualified (linux:...) or name a stage:, and tests for other systems are listed separately, not as problems.",
+      "tags": [
+        "features",
+        "validation",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:corpus_through_core",
+      "type": "function",
+      "name": "corpus_through_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        880,
+        971
+      ],
+      "summary": "The big corpus stage: every corpus file through the newest core's oxiguitar-cli in a scratch OXIGUITAR_HOME — detected, read with info, then converted to each of our formats and read back twice more, the third trip changing nothing the second wrote; writes corpus-through-core.json with a failure per file (size, SHA-256, last error lines).",
+      "tags": [
+        "corpus",
+        "conversion",
+        "testing",
+        "cli"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:describe_corpus",
+      "type": "function",
+      "name": "describe_corpus",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        262,
+        280
+      ],
+      "summary": "Walks the corpus folder recursively and logs every file's path, size and SHA-256 (skipping hashes above 64 MB), returning totals by extension for the summary.",
+      "tags": [
+        "corpus",
+        "hashing",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:env_info",
+      "type": "function",
+      "name": "env_info",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        977,
+        1013
+      ],
+      "summary": "The environment block of the summary: runner version, repository, date, system, python, rustc, cargo, git commit, branch and dirty state, options, set OXIGUITAR_* variables, and corpus totals.",
+      "tags": [
+        "reporting",
+        "environment",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:fetch_readers",
+      "type": "function",
+      "name": "fetch_readers",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        863,
+        877
+      ],
+      "summary": "Downloads the newest releases of other format plugins through the core release's own scripts/released-plugins.sh, so files of their formats can be written in ours.",
+      "tags": [
+        "readers",
+        "download",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:info_text",
+      "type": "function",
+      "name": "info_text",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        830,
+        848
+      ],
+      "summary": "oxiguitar-cli info --bars on a score file: the score's structure bar by bar, with the file's own name replaced by FILE and the import log left out, so two readings of the same file compare equal.",
+      "tags": [
+        "cli",
+        "comparison",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:latest_core_tag",
+      "type": "function",
+      "name": "latest_core_tag",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        629,
+        651
+      ],
+      "summary": "The tag of the newest published release of OxiGuitar (pre-releases count, until v1.0): GitHub's releases API first, falling back to git ls-remote when the API does not answer.",
+      "tags": [
+        "github",
+        "releases",
+        "network"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1159,
+        1385
+      ],
+      "summary": "The entry point: parses options, loads suite.json, sets up the corpus and environment, skips everything for a plugin of another system, then runs the setup steps, the cargo build, list and run, the plugin stages (core, plugin files, contract, corpus through the core), suite.json's extra stages, the features-page check, and writes the summary; returns 0 passed, 1 failed, 2 could not start.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "testing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:pack_plugin",
+      "type": "function",
+      "name": "pack_plugin",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        749,
+        770
+      ],
+      "summary": "Writes a plugin .oxp file: an uncompressed ustar tar of the manifest as manifest.json, the built library as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders in name order — the file format OxiGuitar 0.23 and later read.",
+      "tags": [
+        "packaging",
+        "tar",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:parse_features",
+      "type": "function",
+      "name": "parse_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        558,
+        579
+      ],
+      "summary": "Reads the manual's Features page tables into (feature, [test ids]) rows, taking the test names from the Tests column's backticked tokens.",
+      "tags": [
+        "features",
+        "parsing",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:plugin_names",
+      "type": "function",
+      "name": "plugin_names",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        851,
+        860
+      ],
+      "summary": "The names this repository's plugin manifests give (what oxiguitar-cli detect prints), read from each manifest.",
+      "tags": [
+        "plugin",
+        "manifest",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:prepare_core",
+      "type": "function",
+      "name": "prepare_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        700,
+        735
+      ],
+      "summary": "A checkout of the core — the newest release into the shared cache, or the --core DIR the user gives — with oxiguitar-cli and oxiguitar-plugin-test built; returns None with a note when it cannot be had (no network, or the core does not build here).",
+      "tags": [
+        "core",
+        "build",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_capture",
+      "type": "function",
+      "name": "run_capture",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        151,
+        164
+      ],
+      "summary": "Runs a short command and returns (exit status, output), never raising: 127 when the program is not found, 124 on timeout, 126 on other OS errors. Resolves the program along PATH first, so Windows does not pick up System32's bash before Git's.",
+      "tags": [
+        "subprocess",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_contract",
+      "type": "function",
+      "name": "run_contract",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        802,
+        827
+      ],
+      "summary": "Runs the newest core's oxiguitar-plugin-test checker on each built plugin file, with the plugins they need beside them (--with), collecting FAIL lines; skipped when the checker cannot load them.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_setup",
+      "type": "function",
+      "name": "run_setup",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        523,
+        549
+      ],
+      "summary": "Runs a setup step from suite.json before the build: fetches or builds something the tests need, and with env_from_stdout turns the step's last printed line into an environment variable for everything after it.",
+      "tags": [
+        "testing",
+        "setup",
+        "suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_stage",
+      "type": "function",
+      "name": "run_stage",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        475,
+        520
+      ],
+      "summary": "Runs one command from suite.json's stages: skipped when it is for another system, needs a missing tool, or its ready check fails; an advisory stage (a speed budget) that fails is reported but does not fail the run.",
+      "tags": [
+        "testing",
+        "stages",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:stream",
+      "type": "function",
+      "name": "stream",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        167,
+        183
+      ],
+      "summary": "Runs a long command, sending every output line to the log and to a callback as it arrives, and returns its exit status (127 when the program is missing).",
+      "tags": [
+        "subprocess",
+        "streaming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:tail",
+      "type": "function",
+      "name": "tail",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1027,
+        1044
+      ],
+      "summary": "The lines worth reading of a failure: backtraces left out (they are in the log), head and tail kept when there are too many.",
+      "tags": [
+        "reporting",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:this_os",
+      "type": "function",
+      "name": "this_os",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        209,
+        218
+      ],
+      "summary": "The OS the tests are built for and run on — linux, macos or windows — read from the Rust host triple, falling back to platform.system().",
+      "tags": [
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:write_summary",
+      "type": "function",
+      "name": "write_summary",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1047,
+        1153
+      ],
+      "summary": "Writes target/test-all/<time>/summary.md: the result line, environment table, stage table, failure details, contract failures, per-corpus-test tables with failing files and their hashes, the features-page check, and the 'Reporting a problem' steps; returns whether everything passed.",
+      "tags": [
+        "reporting",
+        "summary",
+        "documentation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/automation.rs:cabinet",
+      "type": "function",
+      "name": "cabinet",
+      "filePath": "src/automation.rs",
+      "lineRange": [
+        128,
+        143
+      ],
+      "summary": "The cabinet a name picks: \"auto\" or empty for Auto, \"none\" for None, a built-in one by its file name or its title (with or without the built-in: prefix), or a response in the nam folder by pick.",
+      "tags": [
+        "automation",
+        "cabinet"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/automation.rs:cabinet_name",
+      "type": "function",
+      "name": "cabinet_name",
+      "filePath": "src/automation.rs",
+      "lineRange": [
+        146,
+        153
+      ],
+      "summary": "What a cabinet is called in the tool options and in `amps`'s JSON: \"auto\", \"none\", \"built-in:NAME\", or the file's path.",
+      "tags": [
+        "automation",
+        "cabinet",
+        "json"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/automation.rs:found",
+      "type": "function",
+      "name": "found",
+      "filePath": "src/automation.rs",
+      "lineRange": [
+        57,
+        62
+      ],
+      "summary": "What the nam folder holds — the models and cabinet responses — from the host's folder, or nothing when there is none.",
+      "tags": [
+        "automation",
+        "files"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/automation.rs:invalid",
+      "type": "function",
+      "name": "invalid",
+      "filePath": "src/automation.rs",
+      "lineRange": [
+        52,
+        54
+      ],
+      "summary": "An Invalid error carrying `why`, a sentence the user can read: every mistake the tools make comes back as one.",
+      "tags": [
+        "automation",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/automation.rs:pick",
+      "type": "function",
+      "name": "pick",
+      "filePath": "src/automation.rs",
+      "lineRange": [
+        90,
+        124
+      ],
+      "summary": "The one of `paths` that `name` names: its whole path, its file name (with or without the extension), or a part only it has, letter case aside — tried as three tiers, exact path first. Several matches ask for more of the name (listing them); none says the folder holds no such thing, or names nothing like it and points at `amps`.",
+      "tags": [
+        "automation",
+        "matching",
+        "models"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/automation.rs:plays",
+      "type": "function",
+      "name": "plays",
+      "filePath": "src/automation.rs",
+      "lineRange": [
+        78,
+        80
+      ],
+      "summary": "Whether NAM plays a track, as the manifest's `plays` says: fretted and fretless instruments (a stave with a tuning), never drums or percussion.",
+      "tags": [
+        "automation",
+        "tracks",
+        "manifest"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/automation.rs:score",
+      "type": "function",
+      "name": "score",
+      "filePath": "src/automation.rs",
+      "lineRange": [
+        70,
+        74
+      ],
+      "summary": "The open score, or the Invalid error saying why there is none (\"no score is open\").",
+      "tags": [
+        "automation",
+        "score"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/automation.rs:tracks",
+      "type": "function",
+      "name": "tracks",
+      "filePath": "src/automation.rs",
+      "lineRange": [
+        84,
+        86
+      ],
+      "summary": "The tracks a tool option names, as the core's tools name them — by number from 1, by name (letter case aside), or \"all\"; absent, the caret's track — with the core's mistakes turned into Invalid errors.",
+      "tags": [
+        "automation",
+        "tracks"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/changes.rs:beat_mut",
+      "type": "function",
+      "name": "beat_mut",
+      "filePath": "src/changes.rs",
+      "lineRange": [
+        79,
+        91
+      ],
+      "summary": "The beat a BeatPlace names — track, staff, bar, voice, counted from 1 — or None when the score doesn't have it.",
+      "tags": [
+        "amp-change",
+        "score",
+        "beats"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/changes.rs:drawing",
+      "type": "function",
+      "name": "drawing",
+      "filePath": "src/changes.rs",
+      "lineRange": [
+        115,
+        157
+      ],
+      "summary": "\"NAM\" in block letters for a changed beat: N (two uprights and the diagonal), A (a roof, two uprights, the bar) and M (a roof, two uprights, a shorter middle one) as ink rectangles and one path, in staff spaces.",
+      "tags": [
+        "ui",
+        "drawing",
+        "score"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/changes.rs:of",
+      "type": "function",
+      "name": "of",
+      "filePath": "src/changes.rs",
+      "lineRange": [
+        57,
+        59
+      ],
+      "summary": "The change on `beat`, if it has one: the Track its plugins entry holds, parsed (a text that isn't a track reads as the defaults).",
+      "tags": [
+        "amp-change",
+        "settings",
+        "beats"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/changes.rs:timed",
+      "type": "function",
+      "name": "timed",
+      "filePath": "src/changes.rs",
+      "lineRange": [
+        96,
+        105
+      ],
+      "summary": "The changes among a track's played beats, in time order: where several voices change at once, the first the player lists (the lowest staff, then voice) wins — equal times keep the player's order, and the later ones are dropped.",
+      "tags": [
+        "amp-change",
+        "playback",
+        "ordering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/changes.rs:write",
+      "type": "function",
+      "name": "write",
+      "filePath": "src/changes.rs",
+      "lineRange": [
+        63,
+        76
+      ],
+      "summary": "Puts `change` on `beat`, keeping the keys a later version added, or takes the change off when None (the plugins entry removed).",
+      "tags": [
+        "amp-change",
+        "settings",
+        "persistence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/convolve.rs:normalise",
+      "type": "function",
+      "name": "normalise",
+      "filePath": "src/convolve.rs",
+      "lineRange": [
+        170,
+        180
+      ],
+      "summary": "Scales a response's taps so white noise keeps its level through them (unit energy), so every response sounds about as loud, and keeps at most LONGEST (one second) at the rate — a cabinet's dies out long before.",
+      "tags": [
+        "dsp",
+        "convolution",
+        "levels"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/convolve.rs:process",
+      "type": "function",
+      "name": "process",
+      "filePath": "src/convolve.rs",
+      "lineRange": [
+        111,
+        130
+      ],
+      "summary": "Applies the response to `io`, in place: sample by sample, the first block's taps against the doubled delay line (any window is one slice), plus the tail the later partitions computed for this block; when a 64-frame block fills, the next block's tail is computed — its sound needs only the blocks up to this one, so the output is ready before the block starts.",
+      "tags": [
+        "dsp",
+        "convolution",
+        "audio-thread"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/dialogs.rs:offers",
+      "type": "function",
+      "name": "offers",
+      "filePath": "src/dialogs.rs",
+      "lineRange": [
+        144,
+        168
+      ],
+      "summary": "The tracks of the score the question offers: guitars and basses NAM plays that keep no amp settings of their own (unset answers) and whose instrument has a preferred model in the nam folder.",
+      "tags": [
+        "dialogs",
+        "preferred-models",
+        "score"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/engine.rs:build",
+      "type": "function",
+      "name": "build",
+      "filePath": "src/engine.rs",
+      "lineRange": [
+        105,
+        124
+      ],
+      "summary": "NeuralAmpModeler-rs's model in `bytes`, built and warmed up (its prewarm: silence through the whole receptive field), with a system snapshot of the processor. Its level adjustments are left unused: the plugin sets the level from the file's loudness itself, as for nam-rs. A file that holds no model is refused. Only built with cfg(fast).",
+      "tags": [
+        "engine",
+        "neural-amp-modeler",
+        "cfg-fast"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/engine.rs:facts",
+      "type": "function",
+      "name": "facts",
+      "filePath": "src/engine.rs",
+      "lineRange": [
+        95,
+        97
+      ],
+      "summary": "What the plugin takes from the model file besides the model: the Facts read with it — whether it holds a cabinet, its loudness, its rate.",
+      "tags": [
+        "engine",
+        "metadata"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/engine.rs:includes_cab",
+      "type": "function",
+      "name": "includes_cab",
+      "filePath": "src/engine.rs",
+      "lineRange": [
+        133,
+        143
+      ],
+      "summary": "Whether a capture of the gear type holds a cabinet already — the same reading in every build, NAM's and TONE3000's vocabulary as nam-rs 0.5 reads it (case, spaces and - against _ don't matter; cab counts as a whole word only, never cable): amp, preamp, pedal, pedal_amp, outboard and space stop before the cabinet; full_rig and ir, or any whole cab word, include one; anything else (NAM's undocumented studio, TONE3000's experimental) is unknown.",
+      "tags": [
+        "engine",
+        "metadata",
+        "nam-format"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/engine.rs:latency",
+      "type": "function",
+      "name": "latency",
+      "filePath": "src/engine.rs",
+      "lineRange": [
+        244,
+        249
+      ],
+      "summary": "How many frames late the cabinet's sound comes: none with our convolution (nam-rs builds); NeuralAmpModeler-rs's adapter hands each frame back one partition (64 frames, 1.3 ms at 48 kHz) later, and the effect reports it so the player lines the track up with the others.",
+      "tags": [
+        "engine",
+        "cabinet",
+        "latency"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/files.rs:find",
+      "type": "function",
+      "name": "find",
+      "filePath": "src/files.rs",
+      "lineRange": [
+        25,
+        31
+      ],
+      "summary": "The models and impulse responses in `folder`: walks it, folders inside included, five levels deep, and sorts both lists case-insensitively.",
+      "tags": [
+        "files",
+        "discovery"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/files.rs:inside",
+      "type": "function",
+      "name": "inside",
+      "filePath": "src/files.rs",
+      "lineRange": [
+        61,
+        65
+      ],
+      "summary": "`path`'s path inside `root`, with / between folders — None when the path isn't inside root or its folders aren't valid Unicode.",
+      "tags": [
+        "files",
+        "paths"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/files.rs:resolve",
+      "type": "function",
+      "name": "resolve",
+      "filePath": "src/files.rs",
+      "lineRange": [
+        69,
+        75
+      ],
+      "summary": "The file a track names, inside `folder`: refused (None) when the name would leave the folder — empty, absolute, or carrying .. or . components — because a score's settings are untrusted.",
+      "tags": [
+        "files",
+        "security",
+        "paths"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/files.rs:walk",
+      "type": "function",
+      "name": "walk",
+      "filePath": "src/files.rs",
+      "lineRange": [
+        33,
+        58
+      ],
+      "summary": "Collects the .nam and .wav files under `dir`, folders inside root included, five levels deep (DEPTH) so a stray deep tree doesn't slow the start; skips what can't be read, follows symlinked folders, and names each file by its path inside root.",
+      "tags": [
+        "files",
+        "discovery",
+        "filesystem"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/lib.rs:built_in_title",
+      "type": "function",
+      "name": "built_in_title",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        93,
+        100
+      ],
+      "summary": "A built-in response's file name as people read it: \"Mesa Boogie Mark V\", \"Marshall JMP 2203 (modded)\", \"EVH 5150 III\", \"Engl Retro Tube\"; anything else, an empty string.",
+      "tags": [
+        "built-in",
+        "cabinet",
+        "naming"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib.rs:decibels",
+      "type": "function",
+      "name": "decibels",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        143,
+        145
+      ],
+      "summary": "A level in dB as a gain: 10^(db/20).",
+      "tags": [
+        "audio",
+        "levels",
+        "math"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib.rs:folder",
+      "type": "function",
+      "name": "folder",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        135,
+        137
+      ],
+      "summary": "The user's nam folder, asked for by its name (OxiGuitar knows no folder's name): the host's folder(\"nam\"), its user path, or None when the host can't say.",
+      "tags": [
+        "files",
+        "nam-folder",
+        "host"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib.rs:levels",
+      "type": "function",
+      "name": "levels",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        427,
+        436
+      ],
+      "summary": "What a running amp can follow of a track's settings going from `previous` to `settings`: its input and output levels as gains — unless the amp has to load or unload something (on, model or cabinet changed), then None, and the new model or cabinet waits for the next start.",
+      "tags": [
+        "audio",
+        "settings",
+        "update"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/preferred.rs:effective",
+      "type": "function",
+      "name": "effective",
+      "filePath": "src/preferred.rs",
+      "lineRange": [
+        128,
+        140
+      ],
+      "summary": "What a track plays with: its own settings when it keeps any (or it is percussion), otherwise its instrument's preferred model, on, the rest as a new track's.",
+      "tags": [
+        "preferred-models",
+        "settings",
+        "tracks"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/preferred.rs:unset",
+      "type": "function",
+      "name": "unset",
+      "filePath": "src/preferred.rs",
+      "lineRange": [
+        144,
+        149
+      ],
+      "summary": "Whether a track's own settings, as text, hold nothing: an empty JSON object, or nothing else — the score keeps no amp for it.",
+      "tags": [
+        "preferred-models",
+        "settings",
+        "tracks"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/resample.rs:bessel0",
+      "type": "function",
+      "name": "bessel0",
+      "filePath": "src/resample.rs",
+      "lineRange": [
+        29,
+        41
+      ],
+      "summary": "The zeroth-order modified Bessel function, for the Kaiser window: the power series summed until a term stops mattering (below 1e-17 of the sum, at most 50 terms).",
+      "tags": [
+        "dsp",
+        "math",
+        "resampling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/resample.rs:convert",
+      "type": "function",
+      "name": "convert",
+      "filePath": "src/resample.rs",
+      "lineRange": [
+        94,
+        113
+      ],
+      "summary": "Converts `input`, sampled at `from` hertz, to `to` hertz, whole: for impulse responses, off the audio thread. The same rate or an empty input is a copy; otherwise the kernel (built for the ratio) reads the input — padded with the kernel's half-tap of zeros ahead and a full kernel behind — one output per step of from/to.",
+      "tags": [
+        "dsp",
+        "resampling",
+        "impulse-response"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/section.rs:cabinets",
+      "type": "function",
+      "name": "cabinets",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        86,
+        101
+      ],
+      "summary": "The cabinet choice's lines and what each picks: \"From the model\" (Auto), \"None\", the four built-in cabinets by their titles (marked \"(built in)\"), then the user's responses by their paths.",
+      "tags": [
+        "ui",
+        "track-tab",
+        "cabinet"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/section.rs:callback",
+      "type": "function",
+      "name": "callback",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        230,
+        245
+      ],
+      "summary": "The Ui implementation's callback: for this section's view, applies the change to the kept settings (finding the folder's contents first); when nothing changes it returns, otherwise it saves the track's settings — one change Undo takes back — and refreshes the view.",
+      "tags": [
+        "ui",
+        "track-tab",
+        "callbacks"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/section.rs:change",
+      "type": "function",
+      "name": "change",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        158,
+        206
+      ],
+      "summary": "Changes the track's settings for the section's callback: \"switched\" turns the amp on or off; \"model-chosen\" picks the line (None, the missing file's line left as it is, or a found model — picking one is wanting to hear it, so the amp turns on); \"cabinet-chosen\" picks a line; \"input-slid\" and \"output-slid\" set a level, snapped to half a dB and clamped to −24..+24. False when it changes nothing; the levels are clamped and the settings written back either way.",
+      "tags": [
+        "ui",
+        "track-tab",
+        "callbacks",
+        "settings"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/section.rs:index",
+      "type": "function",
+      "name": "index",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        150,
+        154
+      ],
+      "summary": "The first callback argument as a whole, non-negative index, or None.",
+      "tags": [
+        "ui",
+        "callbacks",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/section.rs:models",
+      "type": "function",
+      "name": "models",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        68,
+        83
+      ],
+      "summary": "The model choice's lines: \"None\" first, then the model the track names when it isn't there any more (marked \"(missing)\", still shown as picked), then every model found; the line picked, and where the found models start.",
+      "tags": [
+        "ui",
+        "track-tab",
+        "models"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/section.rs:number",
+      "type": "function",
+      "name": "number",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        143,
+        148
+      ],
+      "summary": "The first callback argument as a finite number, or None.",
+      "tags": [
+        "ui",
+        "callbacks",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/section.rs:properties",
+      "type": "function",
+      "name": "properties",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        109,
+        141
+      ],
+      "summary": "The section's properties for a track whose settings are `settings`, with the models and responses `found`: on, the model and cabinet lines with their picked ones, whether a model can be picked at all, the two levels and their −24..+24 bounds. A file no longer there — or a built-in one a later version dropped — is shown as picked, at the end, marked \"(not found)\".",
+      "tags": [
+        "ui",
+        "track-tab",
+        "properties"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/section.rs:shown",
+      "type": "function",
+      "name": "shown",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        209,
+        228
+      ],
+      "summary": "The Ui implementation's shown: for this section's view, reads the track's settings (defaults when there is no track or the text doesn't parse), or its instrument's preferred model when it keeps none, keeps them, and sets the view's properties from them and the folder's contents.",
+      "tags": [
+        "ui",
+        "track-tab",
+        "slint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/section.rs:strings",
+      "type": "function",
+      "name": "strings",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        103,
+        105
+      ],
+      "summary": "A list of lines as the Value list the section's properties carry.",
+      "tags": [
+        "ui",
+        "conversion"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/settings.rs:Cabinet",
+      "type": "class",
+      "name": "Cabinet",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        24,
+        33
+      ],
+      "summary": "The cabinet a track picked: Auto (none picked — a model that includes a cabinet plays without one, any other through the first built-in response), None, BuiltIn (a response built into the plugin, by its file's name), or File (a .wav in the nam folder).",
+      "tags": [
+        "type-definition",
+        "settings",
+        "enum"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/settings.rs:Track",
+      "type": "class",
+      "name": "Track",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        37,
+        46
+      ],
+      "summary": "One track's NAM settings: on, the model, the cabinet, and the input and output levels in dB from −24 to +24. Output sits on top of the model's own level brought to −18 dBFS where its file says how loud it is; the default is off, no model, the cabinet chosen from the model, both levels at 0.",
+      "tags": [
+        "type-definition",
+        "settings",
+        "persistence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/wav.rs:Response",
+      "type": "class",
+      "name": "Response",
+      "filePath": "src/wav.rs",
+      "lineRange": [
+        10,
+        15
+      ],
+      "summary": "An impulse response as its file holds it: its sample rate and its taps, the first channel's.",
+      "tags": [
+        "type-definition",
+        "wav",
+        "audio"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:tests/suite.json",
+      "type": "config",
+      "name": "suite.json",
+      "filePath": "tests/suite.json",
+      "summary": "This repository's test suite for scripts/test-all.py: the one plugin — nam (package oxiguitar-nam-plugin, library oxiguitar_nam_plugin) — and its setup step, which first builds the MIDI plugin the tests need (`bash scripts/midi.sh v0.6.0`, needing bash, git and cargo) and puts the packed plugin's path in OXIGUITAR_MIDI_OXP, the environment the plugin runs with.",
+      "tags": [
+        "configuration",
+        "testing",
+        "test-suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/settings.rs",
+      "type": "file",
+      "name": "settings.rs",
+      "filePath": "src/settings.rs",
+      "summary": "A track's NAM settings, kept per track beside the score (FILE.oxg, the Track tab's section): on, the model, the cabinet, and the input and output levels in dB, from −24 to +24. The cabinet is none, built-in:NAME, a .wav file's path inside the nam folder, or missing — then a model that includes a cabinet plays without one and any other plays through the first built-in response. Reading keeps the keys a later version doesn't know (settings round trip); wrong values keep their defaults; output sits on top of the model's own level brought to −18 dBFS where its file says how loud it is.",
+      "tags": [
+        "rust",
+        "settings",
+        "persistence",
+        "oxg"
+      ],
+      "complexity": "moderate"
     },
     {
       "id": "file:src/wav.rs",
       "type": "file",
       "name": "wav.rs",
-      "summary": "WAV file I/O: read/write WAV for IR loading",
+      "filePath": "src/wav.rs",
+      "summary": "Reading an impulse response's WAV file: 16-, 24- and 32-bit PCM and 32-bit float, mono or the first channel of several. Untrusted input — anything else is refused with a sentence, never a panic.",
       "tags": [
-        "rust"
+        "rust",
+        "wav",
+        "audio",
+        "parsing"
       ],
-      "complexity": "simple",
-      "filePath": "src/wav.rs"
-    },
-    {
-      "id": "file:src/links.rs",
-      "type": "file",
-      "name": "links.rs",
-      "summary": "URL handling: open NAM website, documentation",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "simple",
-      "filePath": "src/links.rs"
-    },
-    {
-      "id": "file:ui/nam.slint",
-      "type": "file",
-      "name": "nam.slint",
-      "summary": "Slint UI: NAM model selector, IR viewer, gain/mix controls",
-      "tags": [
-        "slint",
-        "ui"
-      ],
-      "complexity": "moderate",
-      "filePath": "ui/nam.slint"
+      "complexity": "moderate"
     },
     {
       "id": "file:tests/host.rs",
       "type": "file",
       "name": "host.rs",
-      "summary": "Integration tests: NAM model loading and inference",
+      "filePath": "tests/host.rs",
+      "summary": "The plugin through OxiGuitar's plugin host, as the app loads it (moved from OxiGuitar's oxiguitar-plugin-test, #165): builds this plugin as the shipped .oxp (a debug build), takes the MIDI plugin it needs from OXIGUITAR_MIDI_OXP or from target/midi/midi.oxp (scripts/midi.sh), and sets up a scratch home — wavenet.nam in nam/Amps, a test-sine soundfont — before discovering the plugins. The tests: the plugin passes the contract and plays a model and a built-in cabinet through the suite's real-time checks (nothing allocated and, on Linux, no system call while it runs); the rate conversion for its model; an amp change switching the model through the host on its beat's frame, allocating nothing; and, on x86_64 Linux and Windows when the file is given, that the x86-64-v3 build runs in real time and is chosen.",
       "tags": [
         "rust",
-        "test"
+        "tests",
+        "host",
+        "integration",
+        "real-time"
       ],
-      "complexity": "moderate",
-      "filePath": "tests/host.rs"
+      "complexity": "complex"
     },
     {
-      "id": "file:build.rs",
-      "type": "script",
-      "name": "build.rs",
-      "summary": "Build script: copies fixtures, generates assets",
+      "id": "file:ui/nam.slint",
+      "type": "file",
+      "name": "nam.slint",
+      "filePath": "ui/nam.slint",
+      "summary": "The plugin's four views, all drawn here: the Track tab's section \"Amp Model\" (NamSection) — the on/off switch with its power icon (green when on, red when off), the model's and cabinet's combo boxes, and the Input and Output level sliders from −24 to +24 — and the three windows: NAM Settings (NamSettings, the model each kind of guitar and bass picks), the question (NamAsk, the tracks the preferred models would be set to, with \"Don't ask again\") and the Amp Change (NamChange, the change window: the section's controls plus the red X that removes the change). No captions, hints or links (mateusrdp/oxiguitar#353); src/section.rs, src/dialogs.rs and src/changes.rs set every property and hear the callbacks.",
       "tags": [
-        "script"
+        "slint",
+        "ui",
+        "track-tab"
       ],
-      "complexity": "simple",
-      "filePath": "build.rs"
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/settings.rs:from_map",
+      "type": "function",
+      "name": "from_map",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        70,
+        88
+      ],
+      "summary": "Reads a track's settings from the score's map; anything missing or of the wrong type keeps its default: on (false), the model (none, an empty string counts as none), the cabinet (missing is Auto, \"none\" is None, built-in:NAME is BuiltIn, anything else a File), and the two levels.",
+      "tags": [
+        "settings",
+        "persistence",
+        "oxg"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:from_text",
+      "type": "function",
+      "name": "from_text",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        91,
+        96
+      ],
+      "summary": "Reads the settings from the text the player prepares with: the JSON object's map through from_map, or the defaults when the text isn't an object.",
+      "tags": [
+        "settings",
+        "parsing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:level",
+      "type": "function",
+      "name": "level",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        62,
+        65
+      ],
+      "summary": "A settings value as a level in dB: missing or of the wrong type keeps 0; a number is clamped to −24..+24.",
+      "tags": [
+        "settings",
+        "levels",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:write",
+      "type": "function",
+      "name": "write",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        99,
+        113
+      ],
+      "summary": "Writes the settings into the score's map, keeping keys a later version added: on, the model (removed when none), the cabinet (Auto removes the key, None writes \"none\", BuiltIn the built-in: form, File the path), and the two levels.",
+      "tags": [
+        "settings",
+        "persistence",
+        "oxg"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/wav.rs:read",
+      "type": "function",
+      "name": "read",
+      "filePath": "src/wav.rs",
+      "lineRange": [
+        26,
+        92
+      ],
+      "summary": "Reads a WAV file's first channel: the RIFF/WAVE header, then the chunks — the fmt and data ones kept, damaged chunks refused with a sentence. The format must make sense (a rate from 8 kHz to 384 kHz, at least one channel); WAVE_FORMAT_EXTENSIBLE's real tag is read from its sub-format; the samples are 16-, 24- or 32-bit PCM or 32-bit float (non-finite samples become 0), and anything else — or no sound at all — is refused with a sentence, never a panic.",
+      "tags": [
+        "wav",
+        "parsing",
+        "audio",
+        "untrusted-input"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/wav.rs:u16_at",
+      "type": "function",
+      "name": "u16_at",
+      "filePath": "src/wav.rs",
+      "lineRange": [
+        17,
+        19
+      ],
+      "summary": "A little-endian u16 at an offset of the file's bytes, or None when the bytes aren't there.",
+      "tags": [
+        "wav",
+        "parsing",
+        "bytes"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/wav.rs:u32_at",
+      "type": "function",
+      "name": "u32_at",
+      "filePath": "src/wav.rs",
+      "lineRange": [
+        21,
+        23
+      ],
+      "summary": "A little-endian u32 at an offset of the file's bytes, or None when the bytes aren't there.",
+      "tags": [
+        "wav",
+        "parsing",
+        "bytes"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/host.rs:an_amp_change_switches_the_model_through_the_host",
+      "type": "function",
+      "name": "an_amp_change_switches_the_model_through_the_host",
+      "filePath": "tests/host.rs",
+      "lineRange": [
+        203,
+        268
+      ],
+      "summary": "#44 through the host: an amp change on a beat switches the track's model on that beat's frame, allocating nothing — the model plays until the change, and the change (amp off) lets the sound through untouched; wherever playback starts, the amp in force at that point plays.",
+      "tags": [
+        "test",
+        "host",
+        "amp-change",
+        "real-time"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:tests/host.rs:our_nam_plugin_converts_the_rate_for_its_model",
+      "type": "function",
+      "name": "our_nam_plugin_converts_the_rate_for_its_model",
+      "filePath": "tests/host.rs",
+      "lineRange": [
+        127,
+        197
+      ],
+      "summary": "At a device rate other than the model's 48 kHz, the track goes there and back: the plugin says its latency, makes sound, and allocates nothing while running; a model that isn't there is refused with its name.",
+      "tags": [
+        "test",
+        "host",
+        "resampling",
+        "real-time"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:tests/host.rs:our_nam_plugin_runs_a_model_in_real_time",
+      "type": "function",
+      "name": "our_nam_plugin_runs_a_model_in_real_time",
+      "filePath": "tests/host.rs",
+      "lineRange": [
+        102,
+        121
+      ],
+      "summary": "The plugin passes the contract, and plays a model (wavenet.nam in a scratch nam folder) and a built-in cabinet (evh-5150-iii) through the suite's real-time checks: it prepares, and allocates nothing — and on Linux makes no system call — while it runs.",
+      "tags": [
+        "test",
+        "host",
+        "real-time",
+        "contract"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/host.rs:the_nam_build_for_x86_64_v3_processors_runs_in_real_time_and_is_chosen",
+      "type": "function",
+      "name": "the_nam_build_for_x86_64_v3_processors_runs_in_real_time_and_is_chosen",
+      "filePath": "tests/host.rs",
+      "lineRange": [
+        279,
+        353
+      ],
+      "summary": "The build for x86-64-v3 processors (nam-x86-64-v3.oxp, made by build-oxp.sh on x86_64 Linux and Windows), when OXIGUITAR_TEST_NAM_X86_64_V3 names it (CI's nam-x86-64-v3 job): it passes the contract and the real-time checks as nam.oxp does, comes a cabinet's partition (64 frames) later than that build, and the host uses it rather than nam.oxp whatever the order of their names — the processor-features step of the choice. Without the variable there is nothing to test.",
+      "tags": [
+        "test",
+        "host",
+        "x86-64-v3",
+        "real-time"
+      ],
+      "complexity": "complex"
     }
   ],
   "edges": [
     {
-      "source": "file:.github/workflows/ci.yml",
-      "target": "file:.github/workflows/docs.yml",
-      "type": "related",
-      "direction": "bidirectional",
-      "weight": 0.5
-    },
-    {
-      "source": "file:build-oxp.sh",
-      "target": "file:Cargo.toml",
-      "type": "uses",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:deny.toml",
-      "target": "file:Cargo.toml",
-      "type": "validates",
-      "direction": "forward",
-      "weight": 0.9
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/README.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/features.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/install.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/usage.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/architecture.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/testing.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/architecture.md",
-      "target": "file:docs/manual/src/features.md",
-      "type": "references",
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:build-oxp.sh",
+      "type": "depends_on",
       "direction": "forward",
       "weight": 0.6
     },
     {
-      "source": "file:README.md",
-      "target": "file:docs/manual/src/README.md",
-      "type": "links_to",
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/midi.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:build-oxp.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "pipeline:.github/workflows/publish.yml",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "config:Cargo.toml",
+      "target": "file:build.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:Cargo.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:clippy.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:deny.toml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest-x86-64-v3.json",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest-x86-64-v3.json",
+      "target": "file:ui/nam.slint",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:ui/nam.slint",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:rustfmt.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:build-oxp.sh",
+      "target": "function:build-oxp.sh:pack",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/README.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/install.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/automation.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/changes.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/convolve.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/dialogs.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/engine.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/files.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/preferred.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/resample.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/section.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/settings.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/wav.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:tests/host.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:ui/nam.slint",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/convolve.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/engine.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/resample.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:.github/dependabot.yml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:.github/pull_request_template.md",
+      "target": "document:CHANGELOG.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:fixtures/nam/README.md",
+      "target": "file:fixtures/nam/lstm.nam",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:fixtures/nam/README.md",
+      "target": "file:fixtures/nam/wavenet.nam",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:irs/README.md",
+      "target": "file:irs/engl-retro-tube.wav",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:irs/README.md",
+      "target": "file:irs/evh-5150-iii.wav",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:irs/README.md",
+      "target": "file:irs/marshall-jmp-2203-mod.wav",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:irs/README.md",
+      "target": "file:irs/mesa-boogie-mark-v.wav",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:watched_apt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Cargo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Out",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:build_plugin_files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cache_dir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:check_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:corpus_through_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:describe_corpus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:env_info",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:fetch_readers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:info_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:latest_core_tag",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:pack_plugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:parse_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:plugin_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:prepare_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_contract",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_stage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:stream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:tail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:this_os",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:write_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:Amp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:Amp",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:AmpChange",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:AmpChange",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:Amps",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:Amps",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/changes.rs",
+      "type": "imports",
       "direction": "forward",
       "weight": 0.7
     },
     {
-      "source": "file:scripts/test-all.py",
-      "target": "file:Cargo.toml",
-      "type": "uses",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:src/lib.rs",
-      "target": "file:src/engine.rs",
-      "type": "depends-on",
-      "direction": "forward",
-      "weight": 0.9
-    },
-    {
-      "source": "file:src/lib.rs",
-      "target": "file:src/convolve.rs",
-      "type": "depends-on",
-      "direction": "forward",
-      "weight": 0.9
-    },
-    {
-      "source": "file:src/lib.rs",
+      "source": "file:src/automation.rs",
       "target": "file:src/files.rs",
-      "type": "depends-on",
+      "type": "imports",
       "direction": "forward",
-      "weight": 0.9
+      "weight": 0.7
     },
     {
-      "source": "file:src/lib.rs",
+      "source": "file:src/automation.rs",
+      "target": "file:src/lib.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/preferred.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/automation.rs",
       "target": "file:src/settings.rs",
-      "type": "depends-on",
+      "type": "imports",
       "direction": "forward",
-      "weight": 0.9
+      "weight": 0.7
     },
     {
-      "source": "file:src/lib.rs",
-      "target": "file:src/section.rs",
-      "type": "depends-on",
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:cabinet",
+      "type": "contains",
       "direction": "forward",
-      "weight": 0.9
+      "weight": 1.0
     },
     {
-      "source": "file:src/lib.rs",
-      "target": "file:src/links.rs",
-      "type": "depends-on",
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:cabinet_name",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:found",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:invalid",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:pick",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:plays",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:plays",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:src/engine.rs",
-      "target": "file:src/resample.rs",
-      "type": "depends-on",
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:score",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:tracks",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "class:src/changes.rs:Changes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "class:src/changes.rs:Changes",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:src/engine.rs",
-      "target": "file:src/convolve.rs",
-      "type": "depends-on",
+      "source": "file:src/changes.rs",
+      "target": "file:src/automation.rs",
+      "type": "imports",
       "direction": "forward",
-      "weight": 0.8
+      "weight": 0.7
     },
     {
-      "source": "file:src/engine.rs",
+      "source": "file:src/changes.rs",
       "target": "file:src/files.rs",
-      "type": "depends-on",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "file:src/lib.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "file:src/preferred.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "file:src/section.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "function:src/changes.rs:beat_mut",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "function:src/changes.rs:beat_mut",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "function:src/changes.rs:drawing",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "function:src/changes.rs:drawing",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "function:src/changes.rs:of",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "function:src/changes.rs:of",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "function:src/changes.rs:timed",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "function:src/changes.rs:timed",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "function:src/changes.rs:write",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/changes.rs",
+      "target": "function:src/changes.rs:write",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
       "source": "file:src/convolve.rs",
-      "target": "file:src/wav.rs",
-      "type": "depends-on",
+      "target": "class:src/convolve.rs:Convolver",
+      "type": "contains",
       "direction": "forward",
-      "weight": 0.7
+      "weight": 1.0
     },
     {
-      "source": "file:ui/nam.slint",
-      "target": "file:src/settings.rs",
-      "type": "depends-on",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:ui/nam.slint",
-      "target": "file:src/section.rs",
-      "type": "depends-on",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/host.rs",
-      "target": "file:src/lib.rs",
-      "type": "tests",
+      "source": "file:src/convolve.rs",
+      "target": "class:src/convolve.rs:Convolver",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:tests/host.rs",
-      "target": "file:src/engine.rs",
-      "type": "tests",
+      "source": "file:src/convolve.rs",
+      "target": "function:src/convolve.rs:normalise",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/convolve.rs",
+      "target": "function:src/convolve.rs:normalise",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/convolve.rs",
+      "target": "function:src/convolve.rs:process",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/convolve.rs",
+      "target": "function:src/convolve.rs:process",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/dialogs.rs",
+      "target": "class:src/dialogs.rs:Offer",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/dialogs.rs",
+      "target": "class:src/dialogs.rs:Offer",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/dialogs.rs",
+      "target": "class:src/dialogs.rs:Windows",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/dialogs.rs",
+      "target": "class:src/dialogs.rs:Windows",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/dialogs.rs",
+      "target": "file:src/automation.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/dialogs.rs",
+      "target": "file:src/files.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/dialogs.rs",
+      "target": "file:src/lib.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/dialogs.rs",
+      "target": "file:src/preferred.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/dialogs.rs",
+      "target": "function:src/dialogs.rs:offers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/dialogs.rs",
+      "target": "function:src/dialogs.rs:offers",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "class:src/engine.rs:Cabinet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "class:src/engine.rs:Cabinet",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "class:src/engine.rs:Facts",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "class:src/engine.rs:Facts",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "class:src/engine.rs:File",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "class:src/engine.rs:File",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "class:src/engine.rs:Model",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "class:src/engine.rs:Model",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "file:src/convolve.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "file:tests/host.rs",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "function:src/engine.rs:build",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "function:src/engine.rs:facts",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "function:src/engine.rs:facts",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "function:src/engine.rs:includes_cab",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "function:src/engine.rs:includes_cab",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "function:src/engine.rs:latency",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/engine.rs",
+      "target": "function:src/engine.rs:latency",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/files.rs",
+      "target": "class:src/files.rs:Found",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/files.rs",
+      "target": "class:src/files.rs:Found",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/files.rs",
+      "target": "function:src/files.rs:find",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/files.rs",
+      "target": "function:src/files.rs:find",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/files.rs",
+      "target": "function:src/files.rs:inside",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/files.rs",
+      "target": "function:src/files.rs:resolve",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/files.rs",
+      "target": "function:src/files.rs:resolve",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/files.rs",
+      "target": "function:src/files.rs:walk",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:Amp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:NamPlugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:NamPlugin",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
       "source": "file:src/lib.rs",
-      "target": "function:src/lib.rs:plugin_init",
+      "target": "file:src/automation.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/changes.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/convolve.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/dialogs.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/engine.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/files.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/preferred.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/resample.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/section.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/wav.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:tests/host.rs",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "function:src/lib.rs:built_in_title",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "function:src/lib.rs:built_in_title",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "function:src/lib.rs:decibels",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "function:src/lib.rs:folder",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "function:src/lib.rs:folder",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "function:src/lib.rs:levels",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/preferred.rs",
+      "target": "class:src/preferred.rs:Preferences",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/preferred.rs",
+      "target": "class:src/preferred.rs:Preferences",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/preferred.rs",
+      "target": "file:src/files.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/preferred.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/preferred.rs",
+      "target": "function:src/preferred.rs:effective",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/preferred.rs",
+      "target": "function:src/preferred.rs:effective",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/preferred.rs",
+      "target": "function:src/preferred.rs:unset",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/preferred.rs",
+      "target": "function:src/preferred.rs:unset",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/resample.rs",
+      "target": "class:src/resample.rs:Converted",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/resample.rs",
+      "target": "class:src/resample.rs:Converted",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/resample.rs",
+      "target": "class:src/resample.rs:Kernel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/resample.rs",
+      "target": "class:src/resample.rs:Stream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/resample.rs",
+      "target": "function:src/resample.rs:bessel0",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/resample.rs",
+      "target": "function:src/resample.rs:convert",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/resample.rs",
+      "target": "function:src/resample.rs:convert",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "class:src/section.rs:Section",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "class:src/section.rs:Section",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "file:src/files.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "file:src/lib.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "file:src/preferred.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:cabinets",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:callback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:change",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:change",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:index",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:models",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:number",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:properties",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:properties",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:shown",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:strings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "config:tests/suite.json",
+      "target": "file:scripts/test-all.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Cabinet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Cabinet",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Track",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Track",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:from_map",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:from_map",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:from_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:from_text",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:level",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:write",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:write",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/wav.rs",
+      "target": "class:src/wav.rs:Response",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/wav.rs",
+      "target": "class:src/wav.rs:Response",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/wav.rs",
+      "target": "function:src/wav.rs:read",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/wav.rs",
+      "target": "function:src/wav.rs:read",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/wav.rs",
+      "target": "function:src/wav.rs:u16_at",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/wav.rs",
+      "target": "function:src/wav.rs:u32_at",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/host.rs",
+      "target": "function:tests/host.rs:an_amp_change_switches_the_model_through_the_host",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/host.rs",
+      "target": "function:tests/host.rs:our_nam_plugin_converts_the_rate_for_its_model",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/host.rs",
+      "target": "function:tests/host.rs:our_nam_plugin_runs_a_model_in_real_time",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/host.rs",
+      "target": "function:tests/host.rs:the_nam_build_for_x86_64_v3_processors_runs_in_real_time_and_is_chosen",
       "type": "contains",
       "direction": "forward",
       "weight": 1.0
@@ -655,130 +4191,203 @@
   ],
   "layers": [
     {
-      "name": "CI/CD Pipelines",
-      "nodes": [
-        "file:.github/workflows/ci.yml",
-        "file:.github/workflows/docs.yml",
-        "file:.github/workflows/publish.yml",
-        "file:.github/workflows/release.yml"
-      ],
-      "description": "CI/CD Pipelines layer"
+      "id": "layer:plugin-interface",
+      "name": "Plugin Interface",
+      "description": "The plugin's face to OxiGuitar: manifest.json and its x86-64-v3 variant declare the oxiguitar.nam plugin — interface 3.2, one NAM effect, the hidden amp/amp-change/amps automation tools, the palette's Amp Change button, NAM Settings… and the Track tab's Amp Model view — while src/lib.rs implements NamPlugin, src/section.rs binds the Slint section, src/dialogs.rs the settings and question windows, and ui/nam.slint draws them all.",
+      "nodeIds": [
+        "config:manifest.json",
+        "config:manifest-x86-64-v3.json",
+        "file:src/lib.rs",
+        "file:src/section.rs",
+        "file:ui/nam.slint",
+        "file:src/dialogs.rs"
+      ]
     },
     {
-      "name": "Plugin Source",
-      "nodes": [
-        "file:manifest.json",
-        "file:CLAUDE.md",
-        "file:src/lib.rs",
-        "function:src/lib.rs:plugin_init",
+      "id": "layer:dsp-engine",
+      "name": "DSP Engine",
+      "description": "The sound: engine.rs loads a .nam model or a cabinet impulse response, convolve.rs convolves the track's signal through them, resample.rs converts sample rates with a Bessel-interpolated kernel, and wav.rs reads and writes the WAV files models and responses come in.",
+      "nodeIds": [
         "file:src/engine.rs",
         "file:src/convolve.rs",
         "file:src/resample.rs",
-        "file:src/files.rs",
+        "file:src/wav.rs"
+      ]
+    },
+    {
+      "id": "layer:settings-and-automation",
+      "name": "Settings and Automation",
+      "description": "How the Track tab's choices reach the audio: settings.rs stores each track's amp and parses the amp tool's options, files.rs finds models and responses in the nam folder, automation.rs applies the amp, amp-change and amps tools to tracks, changes.rs keeps amp changes on the score's beats, and preferred.rs holds the model each kind of guitar plays when its track keeps no amp of its own.",
+      "nodeIds": [
         "file:src/settings.rs",
-        "file:src/section.rs",
-        "file:src/wav.rs",
-        "file:src/links.rs",
-        "file:build.rs"
-      ],
-      "description": "Plugin Source layer"
+        "file:src/files.rs",
+        "file:src/automation.rs",
+        "file:src/changes.rs",
+        "file:src/preferred.rs"
+      ]
     },
     {
-      "name": "Documentation",
-      "nodes": [
-        "file:README.md",
-        "file:CHANGELOG.md",
-        "file:CONTRIBUTING.md",
-        "file:docs/manual/src/SUMMARY.md",
-        "file:docs/manual/src/README.md",
-        "file:docs/manual/src/features.md",
-        "file:docs/manual/src/install.md",
-        "file:docs/manual/src/usage.md",
-        "file:docs/manual/src/architecture.md",
-        "file:docs/manual/src/testing.md",
-        "file:docs/manual/src/credits.md",
-        "file:docs/manual/src/contributing.md"
-      ],
-      "description": "Documentation layer"
+      "id": "layer:testing",
+      "name": "Testing",
+      "description": "The contract with the host and the suite runner: tests/host.rs drives the plugin through OxiGuitar's MIDI host contract, tests/suite.json declares the suite for scripts/test-all.py, and test-all.py runs it all.",
+      "nodeIds": [
+        "file:tests/host.rs",
+        "config:tests/suite.json",
+        "file:scripts/test-all.py"
+      ]
     },
     {
-      "name": "Configuration",
-      "nodes": [
-        "file:Cargo.toml",
-        "file:clippy.toml",
-        "file:deny.toml",
-        "file:rustfmt.toml"
-      ],
-      "description": "Configuration layer"
+      "id": "layer:build-and-packaging",
+      "name": "Build and Packaging",
+      "description": "Building the plugin: Cargo.toml and the linter configs (clippy, rustfmt, deny), build.rs packs the Slint UI, and build-oxp.sh packs nam.oxp.",
+      "nodeIds": [
+        "config:Cargo.toml",
+        "config:clippy.toml",
+        "config:deny.toml",
+        "config:rustfmt.toml",
+        "file:build.rs",
+        "file:build-oxp.sh"
+      ]
     },
     {
-      "name": "Scripts",
-      "nodes": [
-        "file:build-oxp.sh",
+      "id": "layer:ci-and-scripts",
+      "name": "CI and Scripts",
+      "description": "The GitHub Actions pipelines and the scripts they run: ci.yml's six-system matrix, release.yml and publish.yml for shipping, docs.yml for the manual, dependabot, apt-install.sh for system packages, and midi.sh for the pinned MIDI plugin the tests need.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/release.yml",
+        "pipeline:.github/workflows/publish.yml",
+        "pipeline:.github/workflows/docs.yml",
+        "config:.github/dependabot.yml",
         "file:scripts/apt-install.sh",
-        "file:scripts/check-dco.sh",
-        "file:scripts/test-all.py",
-        "file:scripts/download-soundfonts.sh"
-      ],
-      "description": "Scripts layer"
+        "file:scripts/midi.sh"
+      ]
     },
     {
-      "name": "UI",
-      "nodes": [
-        "file:ui/nam.slint"
-      ],
-      "description": "UI layer"
+      "id": "layer:project-docs",
+      "name": "Project Documentation",
+      "description": "The project's own documents: the README, changelog, contributing guide, the CLAUDE.md for agents, and the pull request template.",
+      "nodeIds": [
+        "document:README.md",
+        "document:CHANGELOG.md",
+        "document:CONTRIBUTING.md",
+        "document:CLAUDE.md",
+        "document:.github/pull_request_template.md"
+      ]
     },
     {
-      "name": "Test Infrastructure",
-      "nodes": [
-        "file:tests/host.rs"
-      ],
-      "description": "Test Infrastructure layer"
+      "id": "layer:user-manual",
+      "name": "User Manual",
+      "description": "The mdBook manual (docs/manual): how NAM works, its features, installation, requirements, use cases, testing and credits — and the book.toml that builds it.",
+      "nodeIds": [
+        "config:docs/manual/book.toml",
+        "document:docs/manual/src/README.md",
+        "document:docs/manual/src/SUMMARY.md",
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/features.md",
+        "document:docs/manual/src/install.md",
+        "document:docs/manual/src/requirements.md",
+        "document:docs/manual/src/use-cases.md",
+        "document:docs/manual/src/testing.md",
+        "document:docs/manual/src/credits.md"
+      ]
+    },
+    {
+      "id": "layer:data-assets",
+      "name": "Data Assets",
+      "description": "Test data and built-in assets: the two NeuralAmpModelerCore model fixtures (.nam) and the four built-in cabinet impulse responses (.wav), each with its provenance README.",
+      "nodeIds": [
+        "document:fixtures/nam/README.md",
+        "file:fixtures/nam/lstm.nam",
+        "file:fixtures/nam/wavenet.nam",
+        "document:irs/README.md",
+        "file:irs/engl-retro-tube.wav",
+        "file:irs/evh-5150-iii.wav",
+        "file:irs/marshall-jmp-2203-mod.wav",
+        "file:irs/mesa-boogie-mark-v.wav"
+      ]
     }
   ],
   "tour": [
     {
-      "title": "Plugin Overview",
-      "nodeId": "file:README.md",
-      "summary": "oxiguitar-nam plugin overview",
-      "layer": "Documentation"
+      "order": 1,
+      "title": "Project Overview",
+      "description": "Start with README.md: oxiguitar-nam is OxiGuitar's neural amp modeller plugin — amp models (Neural Amp Modeler captures) and cabinet impulse responses on guitar and bass tracks, set in the Track tab's Amp Model section, changeable mid-song. manifest.json beside it is what OxiGuitar reads: the plugin id oxiguitar.nam, interface 3.2, one effect at order 200, the hidden amp, amp-change and amps automation tools, the palette's Amp Change button and NAM Settings…, and the ui/nam.slint UI packed into nam.oxp. It needs the MIDI plugin (oxiguitar.midi 0.1.0) and the user's models and responses live in the nam folder.",
+      "nodeIds": [
+        "document:README.md",
+        "config:manifest.json"
+      ]
     },
     {
-      "title": "Plugin Entry",
-      "nodeId": "file:src/lib.rs",
-      "summary": "Plugin entry point",
-      "layer": "Plugin Source"
+      "order": 2,
+      "title": "The Sound Engine",
+      "description": "The DSP: engine.rs parses a .nam model file — its facts, its model and cabinet graph — and convolve.rs convolves the track's signal through the model or a cabinet impulse response; resample.rs converts between sample rates when they differ, and wav.rs reads the WAV files the models and responses come in.",
+      "nodeIds": [
+        "file:src/engine.rs",
+        "file:src/convolve.rs",
+        "file:src/resample.rs",
+        "file:src/wav.rs"
+      ]
     },
     {
-      "title": "engine.rs",
-      "nodeId": "file:src/engine.rs",
-      "summary": "src/engine.rs component",
-      "layer": "Plugin Source"
+      "order": 3,
+      "title": "Track Settings and Automation",
+      "description": "How the Track tab's choices reach the audio: files.rs finds models and responses in the nam folder, settings.rs stores each track's amp (model, cabinet, input, output, on), preferred.rs holds the model each kind of guitar plays when its track keeps none, changes.rs keeps amp changes on the score's beats, and automation.rs applies the amp, amp-change and amps tools to tracks.",
+      "nodeIds": [
+        "file:src/files.rs",
+        "file:src/settings.rs",
+        "file:src/automation.rs",
+        "file:src/changes.rs",
+        "file:src/preferred.rs"
+      ]
     },
     {
-      "title": "convolve.rs",
-      "nodeId": "file:src/convolve.rs",
-      "summary": "src/convolve.rs component",
-      "layer": "Plugin Source"
+      "order": 4,
+      "title": "The Plugin's Face to OxiGuitar",
+      "description": "src/lib.rs implements NamPlugin — the host contract OxiGuitar calls — src/section.rs binds the Track tab's Amp Model section to the plugin state, and src/dialogs.rs holds the NAM Settings and question windows; ui/nam.slint draws them all: the section's on/off switch with its power icon, the model and cabinet combo boxes, the input and output level sliders, and the three windows.",
+      "nodeIds": [
+        "file:src/lib.rs",
+        "file:src/section.rs",
+        "file:ui/nam.slint",
+        "file:src/dialogs.rs"
+      ]
     },
     {
-      "title": "",
-      "nodeId": "file:ui/nam.slint",
-      "summary": "ui/ component",
-      "layer": "UI"
+      "order": 5,
+      "title": "The Contract Test",
+      "description": "tests/host.rs is the contract test: it builds the plugin and drives it through the same MIDI host interface OxiGuitar uses, checking the manifest's tools, the section's properties and callbacks, and the audio path end to end.",
+      "nodeIds": [
+        "file:tests/host.rs"
+      ]
     },
     {
-      "title": "Cargo.toml",
-      "nodeId": "file:Cargo.toml",
-      "summary": "Cargo.toml component",
-      "layer": "Configuration"
+      "order": 6,
+      "title": "One Command, Every Test",
+      "description": "scripts/test-all.py runs everything in one command; tests/suite.json declares what: the one plugin (nam) and its setup step, which first builds the pinned MIDI plugin (v0.6.0) the tests need through scripts/midi.sh.",
+      "nodeIds": [
+        "file:scripts/test-all.py",
+        "config:tests/suite.json"
+      ]
     },
     {
-      "title": "ci.yml",
-      "nodeId": "file:.github/workflows/ci.yml",
-      "summary": ".github/workflows/ci.yml component",
-      "layer": "CI/CD Pipelines"
+      "order": 7,
+      "title": "Building and Shipping",
+      "description": "build.rs packs the Slint UI into the plugin and build-oxp.sh packs nam.oxp for distribution; ci.yml checks every push over a six-system matrix — including the x86-64-v3 build through midi.sh — and release.yml publishes the releases.",
+      "nodeIds": [
+        "file:build.rs",
+        "file:build-oxp.sh",
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/release.yml"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "The Manual",
+      "description": "docs/manual is the mdBook manual: how-it-works.md explains the signal path and the model format, and features.md names every feature and the tests that cover it.",
+      "nodeIds": [
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/features.md"
+      ]
     }
   ]
 }
