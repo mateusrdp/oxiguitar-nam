@@ -16,7 +16,7 @@ On the Track tab, effects stand in the order they play. The amp comes first, the
 Two Rust libraries run NAM models, and the plugin uses whichever builds on your system. Both are checked against NAM's own reference code, so every build sounds the same.
 
 - **[NeuralAmpModeler-rs](https://github.com/fabiohl/NeuralAmpModeler-rs)**, about ten times faster: on ARM64 Linux and Windows, on Apple Silicon Macs, and on x86_64 Linux and Windows in a second file of the release, `nam-x86-64-v3.oxp`, for processors with AVX2 and FMA. OxiGuitar picks that file by itself when the processor has those features. Its authors call their Windows 11 support experimental.
-- **[nam-rs](https://github.com/OpenSauce/nam-rs)** everywhere else: Intel Macs and older x86_64 processors, where NeuralAmpModeler-rs can't build.
+- **[nam-rs](https://github.com/OpenSauce/nam-rs)** everywhere else: Intel Macs and older x86_64 processors, where NeuralAmpModeler-rs can't build. On a processor with AVX2 and FMA, such as any Intel Mac that runs a current macOS, it switches by itself to faster code that fuses multiplications and additions.
 
 A model is a neural network computed for every sample, so it is the heaviest thing OxiGuitar runs. A standard model takes about a fifth to two fifths of a processor core per track with nam-rs, and about a tenth of that with NeuralAmpModeler-rs.
 
