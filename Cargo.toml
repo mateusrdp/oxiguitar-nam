@@ -29,10 +29,10 @@ oxp = []
 x86-64-v3 = ["dep:NeuralAmpModeler-rs"]
 
 [dependencies]
-# The SDK, from OxiGuitar's repository at the tag of OxiGuitar 0.29.0
-# (plugin interface 3.3, whose manifest check knows the manual). Nothing of
-# OxiGuitar's is on crates.io.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
+# The SDK, from OxiGuitar's repository at the tag of its newest release
+# (the plugin interface manifest.json asks for). Nothing of OxiGuitar's is
+# on crates.io.
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.3" }
 rustfft = "6.4.1"
 
 # The engine (src/engine.rs): NeuralAmpModeler-rs wherever it builds, nam-rs
@@ -42,9 +42,13 @@ rustfft = "6.4.1"
 # x86_64 without that level (no fallback) nor for Intel Macs.
 #
 # nam-rs: Intel Macs (the x86_64 half of the universal file) and nam.oxp on
-# x86_64 Linux and Windows (processors without AVX2 and FMA).
+# x86_64 Linux and Windows (processors without AVX2 and FMA). Its `fma`
+# feature fuses multiply-adds in builds the library picks itself while
+# running, on a processor with AVX2 and FMA (every Intel Mac that runs a
+# current macOS); elsewhere the same file runs the plain code. It rounds
+# differently from the plain build, within NAM Core's bounds.
 [target.'cfg(not(all(target_arch = "aarch64", any(target_os = "linux", target_os = "macos", all(target_os = "windows", target_env = "msvc")))))'.dependencies]
-nam-rs = "0.5.1"
+nam-rs = { version = "0.5.1", features = ["fma"] }
 
 # x86_64 Linux and Windows: only with the feature x86-64-v3, which also
 # needs RUSTFLAGS="-C target-cpu=x86-64-v3": without it the library's build
@@ -55,6 +59,11 @@ nam-rs = "0.5.1"
 [target.'cfg(all(target_arch = "x86_64", any(all(target_os = "linux", target_env = "gnu"), all(target_os = "windows", target_env = "msvc"))))'.dependencies]
 NeuralAmpModeler-rs = { version = "4.0.0", default-features = false, optional = true }
 
+# Cargo.lock holds generator, which the library takes through loom, at
+# 0.8.11: 0.8.12 and later take windows-link 0.101 on Windows, a second
+# copy beside 0.2 (a plain `cargo update` undoes it: use `--precise`). On
+# update: move when the rest of the tree takes windows-link 0.101.
+#
 # aarch64 on Linux, macOS and Windows: always (NEON is part of every aarch64
 # target, and Windows 11 on ARM64 has the ARMv8.1 atomics the library needs).
 [target.'cfg(all(target_arch = "aarch64", any(target_os = "linux", target_os = "macos", all(target_os = "windows", target_env = "msvc"))))'.dependencies]
@@ -79,8 +88,8 @@ todo = "warn"
 nam-rs = "0.5.1"
 # tests/host.rs builds the .oxp file and checks it through OxiGuitar's own
 # plugin host, as the app would load it.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
-oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.3" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.3" }
 
 [profile.release]
 # Small files. Keep the default `panic = "unwind"`: a panic is then caught

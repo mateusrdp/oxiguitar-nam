@@ -92,7 +92,8 @@ fn pick<'a>(paths: &'a [String], name: &str, what: &str) -> Result<&'a str, Erro
     let file = |p: &str| p.rsplit('/').next().unwrap_or(p).to_lowercase();
     let stem = |p: &str| {
         let f = file(p);
-        f.rsplit_once('.').map_or(f.clone(), |(s, _)| s.to_owned())
+        f.rsplit_once('.')
+            .map_or_else(|| f.clone(), |(s, _)| s.to_owned())
     };
     let tiers: [&dyn Fn(&str) -> bool; 3] = [
         &|p| p.to_lowercase() == lower,
@@ -649,7 +650,7 @@ mod tests {
     #[test]
     fn amp_sets_any_tracks_amp_by_number_or_name() {
         let (host, core) = host();
-        let amp = Amp { host: host.clone() };
+        let amp = Amp { host };
         let run = |o: Value| amp.run(Some(&o));
         // The caret's track, the bass.
         run(json!({"on": true, "cabinet": "none", "output": -3})).unwrap();
@@ -718,7 +719,7 @@ mod tests {
         run(json!({"where": {"track": 1, "bars": 2}, "on": false})).unwrap();
         let lead = beat(0, 1, 0).unwrap();
         assert!(!lead.on && lead.output == -6.0);
-        let text = Amps { host: host.clone() }.run(None).unwrap();
+        let text = Amps { host }.run(None).unwrap();
         let v: Value = oxiguitar_plugin::serde_json::from_str(&text).unwrap();
         assert_eq!(v["tracks"][0]["changes"][0]["bar"], 2);
         assert_eq!(v["tracks"][0]["changes"][0]["output"], -6.0);

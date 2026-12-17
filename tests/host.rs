@@ -292,7 +292,7 @@ fn the_nam_build_for_x86_64_v3_processors_runs_in_real_time_and_is_chosen() {
     let (plugins, scratch) = nam_plugins_of(
         &[
             (ours().to_owned(), "a-nam.oxp".into()),
-            (v3.clone(), "b-nam.oxp".into()),
+            (v3, "b-nam.oxp".into()),
             (midi_oxp().to_owned(), "midi.oxp".into()),
         ],
         "v3",
