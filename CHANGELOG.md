@@ -13,6 +13,7 @@ follows [Semantic Versioning](https://semver.org/).
 - Screenshots retaken in the dark theme, with the current window: the Wah-wah and Amp Model sections with their arrows (track-order.png).
 - Screenshots retaken in the dark theme, with the current window: the Amp Model section, its cabinet list and the no-cabinet advice; the manual's How to use it shows the Amp Change window and the NAM mark it leaves above the beat.
 - The manual's whole-window picture shows a bass track playing through a model and a built-in cabinet, in the dark theme.
+- Fewer needless copies: clones the compiler doesn't need, and conversions that only cloned, are gone; a model's name without an extension no longer allocates when it has one.
 
 ## [0.11.0] - 2026-12-11
 
