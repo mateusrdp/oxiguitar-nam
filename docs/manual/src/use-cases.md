@@ -79,4 +79,4 @@ If you also use the equalizer or the wah-wah plugin, each effect has its own sec
 
 ## Example: the whole window
 
-![OxiGuitar with the Track tab open and the Amp Model section playing the guitar through a model and a built-in cabinet](images/nam-window.png)
+![OxiGuitar with a bass track on the page and the Track tab's Amp Model section playing it through a model and a built-in cabinet](images/nam-window.png)
