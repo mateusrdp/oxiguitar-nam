@@ -22,7 +22,7 @@ Subfolders are fine, up to five deep, so you can keep `Amps/`, `Pedals/` and `Ca
 2. Scroll down to **Amp Model** and pick a model from your files in the first list. Picking one turns the amp on; the power button beside the list turns it on (green) and off (red).
 3. Pick a cabinet in the list beside the speaker icon: **From the model** uses none if the model has its own and the default built-in cabinet otherwise; **None** turns it off; or pick one of the four built-in cabinets or a `.wav` of your own.
 
-![The Amp Model section: the amp on, a model chosen, the EVH 5150 III built-in cabinet, and the Input and Output sliders](images/nam-section.png)
+![The Amp Model section: the amp on, a model chosen, the cabinet the model asks for, and the Input and Output sliders](images/nam-section.png)
 
 ![The Cabinet list: From the model, None, and the four built-in cabinets](images/nam-cabinet-menu.png)
 
@@ -53,6 +53,10 @@ The track keeps its own amp: a change only swaps what plays from its beat on. Be
 
 To edit a change, click the **NAM** above its beat, or put the caret on it and click **NAM** in the palette again. The window opens with that change's settings; OK keeps what you change. The red **X** at the bottom left removes the change. Edit → Undo takes back each change you write or remove. Changes are saved in the song's `.oxg` file beside it.
 
+![The Amp Change window: the amp on, a model, the cabinet, the Input and Output sliders, OK and Cancel](images/amp-change.png)
+
+![The small bold NAM drawn above the beat where the amp changes](images/amp-change-mark.png)
+
 ## Pick an amp for each kind of guitar
 
 If you mostly play through the same few amps, pick them once instead of on every track. **Plugins → NAM Settings…** lists every kind of guitar and bass a track can be (nylon-string, steel-string, jazz, clean, muted, overdriven and distortion guitar, guitar harmonics, and the eight basses), each with a list of your models and **(none)** at the top. OK keeps what you picked; Cancel forgets it.
@@ -75,4 +79,4 @@ If you also use the equalizer or the wah-wah plugin, each effect has its own sec
 
 ## Example: the whole window
 
-![OxiGuitar with the Track tab open and the Amp Model section playing the guitar through a model and a built-in cabinet](images/nam-window.png)
+![OxiGuitar with a bass track on the page and the Track tab's Amp Model section playing it through a model and a built-in cabinet](images/nam-window.png)

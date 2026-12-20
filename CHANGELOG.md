@@ -6,6 +6,17 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-20
+
+### Changed
+
+- **OxiGuitar's SDK v0.29.3** (from v0.29.0), and the manifest asks for plugin interface 3.3 (from 3.2). The README and the manual's Requirements say OxiGuitar 0.29 or later, without the notes on what older releases of the plugin needed; the Cargo.toml comments no longer tell the SDK's history. Dependencies updated in Cargo.lock.
+- **nam-rs's `fma` feature** where nam-rs plays the models (Intel Macs, and x86_64 processors without the x86-64-v3 level): on a processor with AVX2 and FMA, such as any Intel Mac that runs a current macOS, the library picks its fused code while running and the models take less of the processor; elsewhere the same file runs the plain code. Cargo.lock holds generator, which NeuralAmpModeler-rs takes through loom, at 0.8.11 so windows-link keeps one copy.
+- Screenshots retaken in the dark theme, with the current window: the Wah-wah and Amp Model sections with their arrows (track-order.png).
+- Screenshots retaken in the dark theme, with the current window: the Amp Model section, its cabinet list and the no-cabinet advice; the manual's How to use it shows the Amp Change window and the NAM mark it leaves above the beat.
+- The manual's whole-window picture shows a bass track playing through a model and a built-in cabinet, in the dark theme.
+- Fewer needless copies: clones the compiler doesn't need, and conversions that only cloned, are gone; a model's name without an extension no longer allocates when it has one.
+
 ## [0.11.0] - 2026-12-11
 
 ### Added
