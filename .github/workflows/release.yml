@@ -34,7 +34,7 @@ jobs:
       description: "Amp models (Neural Amp Modeler captures) and cabinet impulse responses on guitar and bass tracks."
       # ci.yml has run the tests on six systems.
       test: false
-      depends-deb: "oxiguitar-midi (>= 0.1.0)"
-      depends-rpm: "oxiguitar-midi >= 0.1.0"
+      depends-deb: "oxiguitar-midi"
+      depends-rpm: "oxiguitar-midi"
     permissions:
       contents: write

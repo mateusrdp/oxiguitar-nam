@@ -6,6 +6,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+The first public, stable release, made for OxiGuitar 1.0. The versions before it were for testers and aren't supported.
+
+### Changed
+
+- Built on OxiGuitar's v1.0.0 SDK.
+- **Any release of the MIDI plugin will do**: the manifest and the packages no longer ask for a version of it, and the tests take its newest release instead of a pinned one.
+
 ## [0.11.1] - 2026-12-20
 
 ### Changed
