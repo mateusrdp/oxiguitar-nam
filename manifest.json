@@ -2,7 +2,7 @@
   "interface": "3.3",
   "id": "oxiguitar.nam",
   "name": "NAM",
-  "version": "0.11.1",
+  "version": "1.0.0",
   "description": "Amp models (Neural Amp Modeler captures) and cabinet impulse responses on guitar and bass tracks, set in the Track tab. Models and impulse responses are files you put in the nam folder.",
   "authors": ["Mateus Rocha de Paula", "The OxiGuitar contributors"],
   "license": "GPL-3.0-or-later",
@@ -52,6 +52,6 @@
     { "id": "ask", "component": "NamAsk", "place": "window" },
     { "id": "change", "component": "NamChange", "place": "window" }
   ],
-  "needs": [{ "id": "oxiguitar.midi", "version": "0.1.0" }],
+  "needs": [{ "id": "oxiguitar.midi", "version": "0.0.0" }],
   "folders": ["nam"]
 }

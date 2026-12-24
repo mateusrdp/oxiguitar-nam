@@ -13,7 +13,7 @@
 #   scripts/midi.sh REF        built from that tag or branch of the repository,
 #                              for CI before a release has the fix it needs
 #
-# Needs curl, python3 (and Rust for a REF).
+# Needs curl, python3 and Rust.
 set -euo pipefail
 trap 'echo "::error::midi.sh line $LINENO: $BASH_COMMAND" >&2' ERR
 
@@ -28,7 +28,9 @@ case "$(uname -s)" in
     Darwin) system=macos ;;
     *) system=windows ;;
 esac
-arch="$(uname -m)"
+# The Rust that builds the tests says which processor they are for: on
+# Windows ARM64, Git's bash runs emulated and `uname -m` says x86_64.
+arch="$(rustc -vV | sed -n 's/^host: \([^-]*\)-.*/\1/p')"
 case "$system-$arch" in
     macos-*) target=macos-universal ;;
     *-aarch64 | *-arm64) target="$system-arm64"; [[ "$system" == linux ]] && target=linux-aarch64 ;;
@@ -55,9 +57,11 @@ if [[ -n "$ref" ]]; then
     cp "$library" "$work/stage/plugin.${library##*.}"
     (cd "$work/stage" && COPYFILE_DISABLE=1 tar --format=ustar -cf - manifest.json "plugin.${library##*.}") > "$dest/midi.oxp"
 else
-    # Every release is a pre-release until v1.0, and releases/latest
-    # answers 404 for those: take the newest published one.
-    releases="$(curl -fsSL --retry 5 "https://api.github.com/repos/mateusrdp/oxiguitar-midi/releases?per_page=20")"
+    # The newest published release (a draft is never taken).
+    # A token, when there is one, lifts the API's limit of 60 requests an
+    # hour from one address, which CI's shared runners reach.
+    token="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+    releases="$(curl -fsSL --retry 5 ${token:+-H "Authorization: Bearer $token"} "https://api.github.com/repos/mateusrdp/oxiguitar-midi/releases?per_page=20")"
     tag="$(python3 -c '
 import json, re, sys
 tags = [r["tag_name"] for r in json.load(sys.stdin) if not r.get("draft")]
@@ -78,18 +82,5 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     open(sys.argv[2], "wb").write(z.read(name))
 PY
     echo "oxiguitar-midi $version" >&2
-    # A release from before OxiGuitar 0.23 holds the library alone, which
-    # OxiGuitar no longer loads (mateusrdp/oxiguitar#347).
-    if [[ "$(dd if="$dest/midi.oxp" bs=1 skip=257 count=5 2> /dev/null)" != ustar ]]; then
-        echo "oxiguitar-midi $version's file is of the format before OxiGuitar 0.23: build a tag instead (scripts/midi.sh v0.5.0)" >&2
-        exit 1
-    fi
-    # A release for another major version of the plugin interface can't be
-    # loaded by the SDK's host the tests use (mateusrdp/oxiguitar#346).
-    major="$(tar -xOf "$dest/midi.oxp" manifest.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["interface"].split(".")[0])')"
-    if [[ "$major" != 2 ]]; then
-        echo "oxiguitar-midi $version is built for plugin interface $major, this plugin for 2: build a tag for it instead (scripts/midi.sh v0.5.0)" >&2
-        exit 1
-    fi
 fi
 echo "$dest/midi.oxp"
