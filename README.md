@@ -16,11 +16,11 @@ The manual is at <https://mateusrdp.github.io/oxiguitar-nam/>. Its source is in 
 
 ## Install
 
-Every [release](https://github.com/mateusrdp/oxiguitar-nam/releases) holds a zip per system (Linux x86_64 and ARM64, Windows x86_64 and ARM64, macOS), a `.deb` and an `.rpm` for Linux, a per-user Windows installer (no administrator needed), a macOS `.pkg`, and a `SHA256SUMS` file. The [manual's install page](https://mateusrdp.github.io/oxiguitar-nam/install.html) says which one to use and how to keep it updated. The plugin needs OxiGuitar 0.29 or later (plugin interface 3.3) and the MIDI plugin. Its Input and Output work while the song plays.
+Every [release](https://github.com/mateusrdp/oxiguitar-nam/releases) holds a zip per system (Linux x86_64 and ARM64, Windows x86_64 and ARM64, macOS), a `.deb` and an `.rpm` for Linux, a per-user Windows installer (no administrator needed), a macOS `.pkg`, and a `SHA256SUMS` file. The [manual's install page](https://mateusrdp.github.io/oxiguitar-nam/install.html) says which one to use and how to keep it updated. The plugin needs OxiGuitar 1.0 or later and the MIDI plugin. Its Input and Output work while the song plays.
 
 ## Build and test
 
-Rust 1.99 or later from [rustup](https://rustup.rs). The plugin SDK comes from OxiGuitar's repository by its git tag (`v0.25.0`); nothing of OxiGuitar's is on crates.io.
+Rust 1.99 or later from [rustup](https://rustup.rs). The plugin SDK comes from OxiGuitar's repository by its git tag (`v1.0.0`); nothing of OxiGuitar's is on crates.io.
 
 ```sh
 cargo test          # unit tests, and the contract suite on the built .oxp file
@@ -39,7 +39,7 @@ The build for x86-64-v3 processors needs Rust 1.99 and `RUSTFLAGS="-C target-cpu
 
 ## History
 
-This plugin lived in the OxiGuitar repository until its version 0.11.0. Its history came along; an issue number such as `mateusrdp/oxiguitar#123` in an old commit message is in that repository.
+This plugin lived in the OxiGuitar repository at first. Its history came along; an issue number such as `mateusrdp/oxiguitar#123` in an old commit message is in that repository.
 
 ## Credits
 

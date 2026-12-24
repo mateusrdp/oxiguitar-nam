@@ -52,6 +52,6 @@
     { "id": "ask", "component": "NamAsk", "place": "window" },
     { "id": "change", "component": "NamChange", "place": "window" }
   ],
-  "needs": [{ "id": "oxiguitar.midi", "version": "0.1.0" }],
+  "needs": [{ "id": "oxiguitar.midi", "version": "0.0.0" }],
   "folders": ["nam"]
 }
