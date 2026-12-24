@@ -13,7 +13,7 @@
 #   scripts/midi.sh REF        built from that tag or branch of the repository,
 #                              for CI before a release has the fix it needs
 #
-# Needs curl, python3 (and Rust for a REF).
+# Needs curl, python3 and Rust.
 set -euo pipefail
 trap 'echo "::error::midi.sh line $LINENO: $BASH_COMMAND" >&2' ERR
 
@@ -28,7 +28,9 @@ case "$(uname -s)" in
     Darwin) system=macos ;;
     *) system=windows ;;
 esac
-arch="$(uname -m)"
+# The Rust that builds the tests says which processor they are for: on
+# Windows ARM64, Git's bash runs emulated and `uname -m` says x86_64.
+arch="$(rustc -vV | sed -n 's/^host: \([^-]*\)-.*/\1/p')"
 case "$system-$arch" in
     macos-*) target=macos-universal ;;
     *-aarch64 | *-arm64) target="$system-arm64"; [[ "$system" == linux ]] && target=linux-aarch64 ;;
