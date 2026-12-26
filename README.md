@@ -18,6 +18,8 @@ The manual is at <https://mateusrdp.github.io/oxiguitar-nam/>. Its source is in 
 
 Every [release](https://github.com/mateusrdp/oxiguitar-nam/releases) holds a zip per system (Linux x86_64 and ARM64, Windows x86_64 and ARM64, macOS), a `.deb` and an `.rpm` for Linux, a per-user Windows installer (no administrator needed), a macOS `.pkg`, and a `SHA256SUMS` file. The [manual's install page](https://mateusrdp.github.io/oxiguitar-nam/install.html) says which one to use and how to keep it updated. The plugin needs OxiGuitar 1.0 or later and the MIDI plugin. Its Input and Output work while the song plays.
 
+On macOS, Homebrew installs it too, from [our tap](https://github.com/mateusrdp/homebrew-oxiguitar): `brew install --cask oxiguitar-nam`.
+
 ## Build and test
 
 Rust 1.99 or later from [rustup](https://rustup.rs). The plugin SDK comes from OxiGuitar's repository by its git tag (`v1.0.0`); nothing of OxiGuitar's is on crates.io.
